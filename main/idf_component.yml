@@ -1,0 +1,6 @@
+dependencies:
+  espressif/esp_video: "^2.0.0"
+  espressif/esp_cam_sensor: "*"
+  espressif/esp_wifi_remote: "^1.1.0"
+  espressif/esp_hosted: "*"
+  idf: ">=5.4"

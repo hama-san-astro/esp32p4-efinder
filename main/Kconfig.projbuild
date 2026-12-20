@@ -1,0 +1,196 @@
+menu "efinder"
+    config EF_SCCB_PORT
+        int "カメラ SCCB I2C port"
+        default 0
+    config EF_SCCB_SCL
+        int "カメラ SCCB SCL GPIO (回路図で確認)"
+        default 8
+    config EF_SCCB_SDA
+        int "カメラ SCCB SDA GPIO (回路図で確認)"
+        default 7
+    choice EF_WIFI_MODE
+        prompt "Wi-Fi の動作"
+        default EF_WIFI_MODE_AP
+        config EF_WIFI_MODE_AP
+            bool "AP: ファインダー自身が Wi-Fi を出す (観測地向け。SkySafari は 192.168.4.1 に接続)"
+        config EF_WIFI_MODE_STA
+            bool "STA: 既存の Wi-Fi (ルーター) に繋ぐ"
+        config EF_WIFI_MODE_STA_FALLBACK
+            bool "STA を試し、繋がらなければ AP にする"
+    endchoice
+    config EF_AP_SSID
+        string "AP の SSID"
+        default "efinder"
+    config EF_AP_PASS
+        string "AP のパスワード (8 文字以上で WPA2。 空なら誰でも接続可)"
+        default "efinder123"
+    config EF_AP_CHANNEL
+        int "AP のチャンネル"
+        range 1 13
+        default 6
+    config EF_WIFI_SSID
+        string "STA で繋ぐ Wi-Fi の SSID"
+        default "myssid"
+    config EF_WIFI_PASS
+        string "STA で繋ぐ Wi-Fi のパスワード"
+        default "mypassword"
+    config EF_PORT
+        int "LX200 TCP port"
+        default 4030
+    config EF_FOV_EST
+        string "水平 FOV の見積り [deg]"
+        default "13.5"
+    config EF_FOV_ERR
+        string "FOV の許容誤差 [deg]"
+        default "1.0"
+    config EF_DIST_K0
+        string "レンズの歪みの見積り k (画像幅/2 の位置での量。樽型は負)。ログの k の中央値を入れる"
+        default "0.0"
+    config EF_SOLVE_TIMEOUT_MS
+        int "1 フレームあたりの検出+ソルブの時間予算 [ms]"
+        default 3000
+    config EF_INIT_EXP_US
+        int "初期露出 [us]"
+        default 100000
+    config EF_GAIN
+        int "センサのゲイン (V4L2 gain の値。0..94、既定 8)。夜空で星が足りなければ上げる"
+        range 0 94
+        default 8
+    config EF_BIN2
+        int "ソフトの 2x2 ビニング (0:なし=センサの 640x400, 1:1280x720 を平均, 2:1280x720 を合計の1/2)"
+        range 0 2
+        default 0
+        help
+            1 か 2 にすると、 1280x720 で取り込み、 2x2 を まとめて 640x360 にして処理する。
+            センサの 640x400 モードが読み飛ばしなら、 光の 3/4 を捨てているので、 こちらの方が感度が上がる可能性がある。
+            sdkconfig に CONFIG_CAMERA_OV9281_MIPI_RAW8_1280X720_50FPS=y が必要。
+            2 は画素値が 2 倍 (黒レベル 32、 255 で飽和) になる。 明るさ判定は 2 で割って、 1 と同じ値で扱う。
+    config EF_EXP_DEFAULT_MS
+        int "ソルブモードの既定の露出 [ms] (0: 従来の星の数による自動露出)"
+        range 0 720
+        default 200
+        help
+            0 より大きいと、 ソルブモードは、 この露出で撮る (星の数では決めない)。
+            背景が明るすぎるとき (昼間・薄明・月明かり) だけ、 今までどおり短くする。
+            ビューモードの明るさ合わせ (昼間の景色の確認) は、 この設定の影響を受けない。
+    config EF_EXP_MAX_MS
+        int "解けない状態が続いたときの露出の上限 [ms]"
+        range 1 720
+        default 200
+        depends on EF_EXP_DEFAULT_MS > 0
+    config EF_EXP_FAIL_FRAMES
+        int "何回続けて解けなかったら、 露出を 2 倍にするか"
+        range 1 30
+        default 3
+        depends on EF_EXP_DEFAULT_MS > 0
+    config EF_EXP_RETURN_FRAMES
+        int "延長中に何回続けて解けたら、 既定の露出に戻すか"
+        range 1 200
+        default 20
+        depends on EF_EXP_DEFAULT_MS > 0
+    config EF_EXP_CAP_MS
+        int "露出の絶対上限 [ms] (EF_EXP_MAX_MS がこれより大きくても、 これで頭打ち)"
+        range 1 720
+        default 200
+        depends on EF_EXP_DEFAULT_MS > 0
+        help
+            ダブの操作では、 遅れが大きくなるくらいなら、 露出を伸ばさない方が安全。
+            古い sdkconfig に EF_EXP_MAX_MS=300 が残っていても、 この値で抑える。
+    config EF_AE_MODE
+        int "起動時の露出の方針 (0: 固定, 1: 星の数で短縮)"
+        range 0 1
+        default 1
+        depends on EF_EXP_DEFAULT_MS > 0
+        help
+            ブラウザの「露出の方針」で、 実行中に切り替えられる。
+    config EF_EXP_MIN_MS
+        int "星の数で短縮するときの露出の下限 [ms]"
+        range 1 100
+        default 30
+        depends on EF_EXP_DEFAULT_MS > 0
+    config EF_AE_STARS_HI
+        int "この星の数以上が続いたら、 露出を短くする"
+        range 5 100
+        default 20
+        depends on EF_EXP_DEFAULT_MS > 0
+    config EF_AE_STARS_LO
+        int "この星の数未満が続いたら、 露出を戻す"
+        range 3 100
+        default 12
+        depends on EF_EXP_DEFAULT_MS > 0
+    config EF_STALE_MS
+        int "最後に解けてから、 この時間を超えたら位置を無効にする [ms]"
+        range 100 5000
+        default 400
+        help
+            無効のあいだ、 LX200 の位置は無効 (SkySafari 側に、 古い位置を出し続けない)。 ブラウザは「古い」と表示する。
+    config EF_STEP_MODE
+        int "起動時のソルブの段 (0: σ8→σ5→σ5, 1: σ5, 2: σ8 だけ, 3: σ8→σ5, 4: 単段)"
+        range 0 4
+        default 2
+        help
+            ブラウザの「ソルブの段」で、 実行中に切り替えられる。
+    config EF_PIPELINE
+        bool "起動時から並列処理 (ソルブを CPU1 で、 撮像と同時に実行) にする"
+        default y
+        help
+          ブラウザの「並列処理」チェックで、 実行中に切り替えられる。 OFF のときは従来どおり (撮像 → ソルブ を順番に実行)。
+    config EF_PIPE_STACK
+        int "ソルブ用タスクのスタック [バイト]"
+        range 16384 131072
+        default 65536
+        depends on EF_PIPELINE
+    config EF_SKIP_FRAMES
+        int "露出変更後に捨てるフレーム数"
+        default 2
+    config EF_DICT_IN_PSRAM
+        bool "辞書を PSRAM にコピーして使う (n: フラッシュを mmap)"
+        default n
+    config EF_VIEW_ONLY
+        bool "ピント合わせ用: ソルブせず画像表示のみ"
+        default y
+        help
+            有効だと、 撮像と HTTP 表示だけを行う (解かない)。 ピント合わせが終わったら n にする。
+
+    config EF_SDLOG
+        bool "ログを SD カード (TF) にも書く (デバッグ用)"
+        default y
+        help
+            ESP_LOG の出力を、 SD カードの LOG0001.TXT, LOG0002.TXT ... にも書く。 数秒ごとにまとめて書く (直近の数秒は、 電源断で失われる)。
+            カードが無い・書けないときは、 何もせずに動く。 FAT32 で初期化したカードを使う。
+    config EF_SDLOG_FLUSH_MS
+        int "SD カードに書き出す間隔 [ms]"
+        range 500 30000
+        default 3000
+        depends on EF_SDLOG
+    config EF_SDLOG_CHUNK
+        int "SD への 1 回の書き込みの最大バイト数"
+        range 512 32768
+        default 4096
+        depends on EF_SDLOG
+        help
+            小さく刻むほど、 SDMMC を長く占有しない (C6 の Wi-Fi の受信が待たされにくい)。
+    config EF_SDLOG_GAP_MS
+        int "書き込みと書き込みの間に空ける時間 [ms]"
+        range 1 100
+        default 5
+        depends on EF_SDLOG
+    config EF_SD_PWR_GPIO
+        int "SD カードの電源スイッチの GPIO (Waveshare ESP32-P4-WIFI6 は 45)"
+        range 0 54
+        default 45
+        depends on EF_SDLOG
+    config EF_SD_PWR_ON_LEVEL
+        int "電源スイッチを入れるときの GPIO の値 (0: Low で入る)"
+        range 0 1
+        default 0
+        depends on EF_SDLOG
+        help
+            基板の資料に向きの記載がない。 マウントできないときは、 逆の向きも自動で試す。 ログに、 つながった向きが出る。
+    config EF_SD_LDO_CHAN
+        int "SD の IO 電圧に使うチップ内 LDO のチャンネル (0: 使わない)"
+        range 0 4
+        default 4
+        depends on EF_SDLOG
+
+endmenu

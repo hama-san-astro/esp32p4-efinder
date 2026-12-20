@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>efinder</title>
+<style>
+:root{--bg:#0d0404;--card:#1a0909;--line:#4a2018;--chip:#241010;--fg:#f2b8a8;--dim:#b87a6e;--acc:#ff6a4d;--hi:#ffd166;--ok:#9fd68f;--warn:#ffb347}
+*{box-sizing:border-box}
+html,body{min-height:100dvh}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.4 system-ui,-apple-system,'Hiragino Sans','Noto Sans JP',sans-serif}
+#app{max-width:1280px;margin:0 auto;padding:12px;display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start}
+#L{flex:1 1 560px;min-width:0;display:flex;flex-direction:column;gap:12px}
+#R{flex:0 1 400px;min-width:280px;width:100%;display:flex;flex-direction:column;gap:12px}
+h1{margin:0 6px 0 0;font-size:20px;font-weight:600;letter-spacing:.04em;color:#ff8f73}
+h2{margin:0;font-size:15px;font-weight:600;color:#ff8f73}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.chip{padding:4px 10px;border-radius:999px;background:var(--chip);color:#d99a8a;font-size:13px}
+.chip.ok{background:#1f2a1a;color:var(--ok)}.chip.warn{background:#2e2210;color:var(--warn)}.chip.ng{background:#3a1410;color:#ff8f73}
+.card{padding:12px 14px;background:var(--card);border:1px solid var(--line);border-radius:8px;display:flex;flex-direction:column;gap:10px}
+#iw{position:relative;width:100%;aspect-ratio:16/9;background:#050101;border:1px solid #5a2a22;border-radius:8px;overflow:hidden}
+#im{width:100%;height:100%;display:block;object-fit:fill;image-rendering:pixelated}
+#iw>div{position:absolute;pointer-events:none}
+#ct{left:calc(50% - 14px);top:calc(50% - 14px);width:28px;height:28px;border:2px solid var(--acc);border-radius:50%;opacity:.7}
+#chh{height:1px;width:40px;margin-left:-20px;background:#f33;display:none}
+#chv{width:1px;height:40px;margin-top:-20px;background:#f33;display:none}
+#tmk{width:30px;height:30px;margin:-15px 0 0 -15px;border:3px dashed var(--hi);border-radius:50%;display:none}
+button,select,input[type=text]{font:inherit;color:var(--fg)}
+button,.btn{min-height:48px;padding:0 14px;border-radius:8px;border:1px solid #5a2a22;background:var(--chip);font-size:16px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+button.on{background:#7a2a1c;border-color:var(--acc);color:#ffd9cf;font-weight:600}
+button.go{background:var(--acc);border-color:var(--acc);color:#1a0606;font-weight:600}
+button.sm{min-height:44px;padding:0 12px;font-size:15px;border-radius:999px}
+input[type=text],select{min-height:44px;padding:0 10px;background:var(--bg);border:1px solid #7a3a2c;border-radius:8px;font-size:16px}
+input[type=checkbox]{width:20px;height:20px;accent-color:var(--acc)}
+label{display:inline-flex;align-items:center;gap:8px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.big{min-height:46px;font-size:38px;font-weight:600;color:var(--hi);display:flex;flex-wrap:wrap;column-gap:20px;line-height:1.2}
+.dim{font-size:13px;color:var(--dim)}
+#cb{display:flex;flex-wrap:wrap;gap:6px}#cb button{flex:1 1 56px}
+#wh{display:flex;gap:8px;width:100%;max-width:282px;margin:0 auto;position:relative}
+.wc{flex:1 1 0;min-width:0;height:144px;overflow-y:auto;scroll-snap-type:y mandatory;scrollbar-width:none;overscroll-behavior:contain;border:1px solid #5a2a22;border-radius:8px;background:var(--bg);-webkit-mask-image:linear-gradient(transparent,#000 28%,#000 72%,transparent);mask-image:linear-gradient(transparent,#000 28%,#000 72%,transparent)}
+.wc::-webkit-scrollbar{display:none}
+.wc div{height:48px;scroll-snap-align:start;display:flex;align-items:center;justify-content:center;font-size:30px;font-variant-numeric:tabular-nums}
+#wb{position:absolute;left:0;right:0;top:48px;height:48px;z-index:1;border-top:2px solid var(--acc);border-bottom:2px solid var(--acc);border-radius:6px;pointer-events:none}
+#th{display:flex;gap:8px;overflow-x:auto;padding-bottom:2px}#th button{flex:none}
+#led{position:relative;width:72px;height:72px;flex:none}
+#led i{position:absolute;width:20px;height:20px;border-radius:50%;background:#ff3b24;opacity:.08}
+#lu{left:26px;top:0}#ld{left:26px;bottom:0}#ll{left:0;top:26px}#lr{right:0;top:26px}
+details summary{cursor:pointer;font-size:15px;color:#d99a8a;min-height:32px;display:flex;align-items:center}
+.col{display:flex;flex-direction:column;gap:10px;margin-top:10px}
+.fld{display:grid;grid-template-columns:8em minmax(0,1fr);gap:8px;align-items:center}
+.fld input[type=text],.fld select{width:100%;min-width:0}
+pre{margin:0;white-space:pre-wrap;font:13px/1.5 ui-monospace,Menlo,monospace;color:#d99a8a}
+</style></head><body>
+<div id=app>
+<div id=L>
+ <div class=row><h1>efinder</h1><span id=cm class=chip></span><span id=cs class=chip></span><span id=cn class=chip></span><span id=cf class=chip></span><span id=ca class=chip></span><button class=sm id=fsb data-t=fs style="margin-left:auto"></button></div>
+ <div id=iw><img id=im alt="">
+  <div id=ct></div><div id=chh></div><div id=chv></div><div id=tmk></div></div>
+ <div class=row>
+  <label><input type=checkbox id=tp><span data-t=tap></span></label>
+  <span id=fo class=row style="display:none;gap:14px"><label><input type=checkbox id=h><span data-t=hires></span></label><label><input type=checkbox id=z><span data-t=contrast></span></label></span>
+ </div>
+ <div class=card style="flex-direction:row;align-items:center;gap:12px">
+  <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2px">
+   <div class=dim><span data-t=push></span> ・ <span id=tn2></span></div>
+   <div class=big><span id=tu>—</span><span id=tr>—</span></div>
+  </div>
+  <div id=led title="LED"><i id=lu></i><i id=ld></i><i id=ll></i><i id=lr></i></div>
+ </div>
+</div>
+<div id=R>
+ <div class=card>
+  <h2 data-t=target></h2>
+  <div id=cb></div>
+  <div id=wh><div id=wb></div></div>
+  <button class=go id=tgo data-t=set></button>
+  <div id=tm style="font-size:15px;min-height:1.4em"></div>
+  <div class=row style="justify-content:space-between"><span class=dim data-t=hist></span><button class=sm id=tcl data-t=clear></button></div>
+  <div id=th></div>
+ </div>
+ <details class=card id=fd><summary data-t=field></summary><div class=col>
+  <div class=fld><span data-t=frad></span><select id=fr><option value=5>0.5°</option><option value=10 selected>1°</option><option value=20>2°</option><option value=40>4°</option><option value=70>7°</option></select></div>
+  <div class=fld><span data-t=fmag></span><select id=fm><option value=100>10</option><option value=120 selected>12</option><option value=140>14</option><option value=255 data-t=fall></option></select></div>
+  <div id=fl class=col></div>
+ </div></details>
+ <div class=card>
+  <h2 data-t=ops></h2>
+  <div class=grid2>
+   <button id=bv data-t=mview></button><button id=bs data-t=msolve></button>
+   <button id=bo data-t=offclr></button><label class=btn><input type=checkbox id=sa><span data-t=sync></span></label>
+  </div>
+ </div>
+ <details class=card id=dt><summary data-t=detail></summary><div class=col>
+  <div class=fld><span data-t=gain></span><input type=text id=pg inputmode=decimal></div>
+  <div class=fld><span data-t=dsig></span><input type=text id=ps inputmode=decimal></div>
+  <div class=fld><span data-t=expms></span><input type=text id=pe inputmode=decimal></div>
+  <div class=dim data-t=expnote></div>
+  <button id=bp data-t=apply></button>
+  <div class=fld><span data-t=aepol></span><select id=ae><option value=1 data-t=ae1></option><option value=0 data-t=ae0></option></select></div>
+  <div class=fld><span data-t=tmo></span><select id=to><option value=100>100 ms</option><option value=150>150 ms</option><option value=200>200 ms</option><option value=250>250 ms</option><option value=300>300 ms</option><option value=400>400 ms</option></select></div>
+  <div class=fld><span data-t=stage></span><select id=sm><option value=0 data-t=sm0></option><option value=1 data-t=sm1></option><option value=2 data-t=sm2></option><option value=3 data-t=sm3></option><option value=4 data-t=sm4></option></select></div>
+  <div class=fld><span>σ</span><input type=text id=ss inputmode=decimal></div>
+  <div class=fld><span data-t=nstar></span><input type=text id=sn inputmode=numeric></div>
+  <button id=bst data-t=apply></button>
+  <label><input type=checkbox id=pp><span data-t=par></span></label>
+  <button id=brs data-t=reset></button>
+  <pre id=st></pre>
+ </div></details>
+</div>
+</div>
+<script>
+const D={ja:{
+ tap:'タップで照準を決める',hires:'高解像度',contrast:'コントラスト強調',push:'押す向き',target:'目標',set:'目標にする',hist:'履歴',clear:'目標解除',
+ ops:'操作',field:'視野内の天体',frad:'範囲 (半径)',fmag:'明るさ (等級まで)',fall:'全部 (等級不明も)',fnone:'該当なし',fwait:'ソルブ中に表示します',mview:'表示のみ',msolve:'ソルブ開始',offclr:'ずれ解除',sync:'Sync 反映',detail:'詳細設定',
+ gain:'ゲイン',dsig:'表示用σ',expms:'露出 ms',expnote:'(露出 0 = 自動)',apply:'適用',aepol:'露出の方針',tmo:'ソルブの打ち切り',stage:'ソルブの段',nstar:'星数',par:'並列処理',reset:'設定を既定に戻す',
+ ae1:'星の数で短縮',ae0:'固定',sm0:'σ8→σ5→σ5(100個) 既定',sm1:'σ5 だけ',sm2:'σ8 だけ',sm3:'σ8→σ5',sm4:'下の 1 段だけ',
+ fs:'全画面',fsx:'全画面を解除',m_view:'表示のみ',m_solve:'ソルブ',s_ok:'解 OK',s_old:'解が古い',s_none:'解なし',nodict:'辞書なし',stars:'星 {0}',fps:'撮像 {0} fps',age:'解の古さ {0} s',
+ up:'上 {0}°',down:'下 {0}°',right:'右 {0}°',left:'左 {0}°',dist:'距離 {0}°',notgt:'目標なし',wait:'解を待っています',notfound:'見つかりません',neterr:'通信エラー',
+ confirm:'保存した設定を消して、既定に戻します',
+ f_frame:'フレーム {0}  露出 {1} ms',f_sharp:'ピント指標 {0}  (大きいほど鮮明)',f_stat:'平均 {0}  σ {1}  最大 {2}  星 {3}  ゲイン {4}',
+ f_sync:'Sync反映: {0}  照準のずれ: {1}',f_dev:'デバイス',f_sky:'SkySafari 側のみ',f_none:'なし',
+ f_rate:'撮像 {0} fps  ソルブ {1} 回/秒  並列 {2}  ブラウザ表示 {3} fps',on:'ON',off:'OFF',
+ f_mode:'モード: {0}',f_nodict:'  (辞書なし: ソルブ不可)',f_old:'解: 古い (最後に解けてから {0} ms)',
+ f_sol:'解: RA {0}  Dec {1}  roll {2}  rmse {3}秒角  {4} ms  ({5} ms 前)',f_nosol:'解: なし'},
+ TY:{G:'銀河',GPair:'銀河の対',GTrpl:'銀河の3つ組',GGroup:'銀河群',GCl:'球状星団',OCl:'散開星団','Cl+N':'星団+星雲',PN:'惑星状星雲',Neb:'星雲',HII:'HII領域',RfN:'反射星雲',EmN:'輝線星雲',SNR:'超新星残骸','*Ass':'星の集まり','*':'星','**':'二重星',Nova:'新星',DrkN:'暗黒星雲',Other:'その他',Dup:'別名'}};
+let LG='ja';
+const T=()=>D[LG],$=id=>document.getElementById(id);
+const tr=(k,...a)=>T()[k].replace(/\{(\d)\}/g,(m,i)=>a[i]);
+function ap(){document.querySelectorAll('[data-t]').forEach(e=>{e.textContent=T()[e.dataset.t]});}
+async function ft(u,k){const a=new AbortController();const id=setTimeout(()=>a.abort(),5000);
+try{const r=await fetch(u,{signal:a.signal});return k=='b'?await r.blob():(k=='j'?await r.json():await r.text());}
+finally{clearTimeout(id);}}
+const q=id=>$(id).value,nop=()=>{};
+const cmd=m=>ft('/mode?m='+m).catch(nop);
+$('bv').onclick=()=>cmd('view');$('bs').onclick=()=>cmd('solve');
+$('bo').onclick=()=>ft('/offset?clear=1').catch(nop);
+$('sa').onchange=function(){ft('/offset?mode='+(this.checked?1:0)).catch(nop);};
+$('bp').onclick=()=>ft('/param?g='+q('pg')+'&s='+q('ps')+'&e='+q('pe')).catch(nop);
+$('bst').onclick=()=>ft('/param?m='+q('sm')+'&ss='+q('ss')+'&sn='+q('sn')).catch(nop);
+$('sm').onchange=()=>$('bst').onclick();
+$('ae').onchange=function(){ft('/param?a='+this.value).catch(nop);};
+$('to').onchange=function(){ft('/param?to='+this.value).catch(nop);};
+$('pp').onchange=function(){ft('/param?p='+(this.checked?1:0)).catch(nop);};
+$('brs').onclick=()=>{if(confirm(T().confirm))ft('/param?rst=1').then(()=>setTimeout(()=>location.reload(),600)).catch(nop);};
+// 番号: 桁ごとのホイール (0-9 を 3 回並べて、 端に来たら真ん中へ戻す)
+const WH=48,ND=4,cols=[];
+function wsel(c){return (Math.round(c.scrollTop/WH)+1)%10;}
+function wset(c,d){c.scrollTop=(10+d-1)*WH;}
+function mkWheels(){const w=$('wh');for(let k=0;k<ND;k++){const c=document.createElement('div');c.className='wc';
+ for(let i=0;i<30;i++){const e=document.createElement('div');e.textContent=i%10;c.appendChild(e);}
+ c.onscroll=()=>{clearTimeout(c._t);c._t=setTimeout(()=>{const i=Math.round(c.scrollTop/WH)+1;if(i<10||i>=20)wset(c,i%10);},150);};
+ w.appendChild(c);cols.push(c);wset(c,0);}}
+function getNum(){return cols.reduce((a,c)=>a*10+wsel(c),0);}
+function setNum(n){const s=String(n).padStart(ND,'0').slice(-ND);cols.forEach((c,k)=>wset(c,+s[k]));}
+// 目標
+let CAT='NGC';const CATS=['M','NGC','IC','C'];
+function drawCats(){const b=$('cb');b.textContent='';CATS.forEach(c=>{const e=document.createElement('button');e.textContent=c;if(c==CAT)e.className='on';e.onclick=()=>{if(c!=CAT){CAT=c;setNum(0);drawCats();}};b.appendChild(e);});}
+function hget(){try{return JSON.parse(localStorage.getItem('efh')||'[]');}catch(e){return[];}}
+function hput(n){try{const a=hget().filter(x=>x!=n);a.unshift(n);localStorage.setItem('efh',JSON.stringify(a.slice(0,4)));}catch(e){}drawHist();}
+function drawHist(){const b=$('th');b.textContent='';hget().forEach(n=>{const e=document.createElement('button');e.className='sm';e.textContent=n;
+ e.onclick=()=>{const p=n.split(' ');CAT=p[0];setNum(+p[1]);drawCats();tg();};b.appendChild(e);});}
+async function tg(){const n=String(getNum());
+try{const j=await ft('/goto?c='+encodeURIComponent(CAT)+'&n='+encodeURIComponent(n),'j');
+$('tm').dataset.a=0;
+if(j.ok==1){$('tm').textContent=j.name+' ('+(D.TY[j.type]||j.type)+' '+j.con+(j.mag>=0?' '+j.mag.toFixed(1)+'等':'')+')';hput(j.name);}else $('tm').textContent=T().notfound;}
+catch(e){$('tm').dataset.a=0;$('tm').textContent=T().neterr;}}
+$('tgo').onclick=tg;
+$('tcl').onclick=()=>{ft('/goto?clear=1').catch(nop);$('tm').dataset.a=0;$('tm').textContent='';};
+// 画像・状態
+let i0=0,aw=640,ah=360,dfps=0,MODE=0;
+$('im').onclick=function(e){if(!$('tp').checked)return;
+const r=this.getBoundingClientRect();const x=(e.clientX-r.left)/r.width*aw,y=(e.clientY-r.top)/r.height*ah;
+ft('/aim?x='+x.toFixed(1)+'&y='+y.toFixed(1)).catch(nop);};
+const chip=(id,txt,cls)=>{const e=$(id);e.textContent=txt;e.className='chip'+(cls?' '+cls:'');e.style.display=txt?'':'none';};
+async function t(){try{
+const s=await ft('/status','j');
+if(!i0){i0=1;$('pg').value=s.gain;$('ps').value=s.det_sigma;$('pe').value=s.exp_fix;$('sa').checked=!!s.sync_apply;$('pp').checked=!!s.pipe;$('sm').value=s.sm;
+{const o=$('to');if(![...o.options].some(x=>x.value==s.to))o.add(new Option(s.to+' ms',s.to));o.value=s.to;}$('ae').value=s.ae;$('ss').value=s.ss;$('sn').value=s.sn;}
+aw=s.aw||aw;ah=s.ah||ah;MODE=s.mode?1:0;
+const hh=$('chh'),vv=$('chv');
+if(s.ax>=0){const px=s.ax/aw*100,py=s.ay/ah*100;hh.style.left=px+'%';hh.style.top=py+'%';vv.style.left=px+'%';vv.style.top=py+'%';hh.style.display=vv.style.display='block';}else{hh.style.display=vv.style.display='none';}
+$('bv').className=MODE?'':'on';$('bs').className=MODE?'on':'';$('fo').style.display=MODE?'none':'flex';
+chip('cm',MODE?T().m_solve:T().m_view,'');
+if(!s.dict)chip('cs',T().nodict,'ng');
+else if(MODE){const fresh=s.sol==1&&s.age<=s.stale;chip('cs',fresh?T().s_ok:(s.sol==1?T().s_old:T().s_none),fresh?'ok':(s.sol==1?'warn':'ng'));}else chip('cs','','');
+chip('cn',tr('stars',s.stars),'');chip('cf',tr('fps',s.fps.toFixed(1)),'');chip('ca',(MODE&&s.sol==1)?tr('age',(s.age/1000).toFixed(2)):'','');
+let x=tr('f_frame',s.seq,s.exp_ms.toFixed(1))+'\n'+tr('f_sharp',s.sharp.toFixed(1))+'\n';
+x+=tr('f_stat',s.mean.toFixed(1),s.sigma.toFixed(2),s.max,s.stars,s.gain)+'\n';
+x+=tr('f_sync',s.sync_apply?T().f_dev:T().f_sky,s.off?('x '+s.off_x.toFixed(3)+'°  y '+s.off_y.toFixed(3)+'°'):T().f_none)+'\n';
+x+=tr('f_rate',s.fps.toFixed(1),s.sfps.toFixed(1),s.pipe?T().on:T().off,dfps.toFixed(1))+'\n';
+x+=tr('f_mode',MODE?T().m_solve:T().m_view)+(s.dict?'':T().f_nodict)+'\n';
+if(MODE){x+=(s.sol==1&&s.age>s.stale)?tr('f_old',s.age):(s.sol==1)?tr('f_sol',s.ra.toFixed(4),s.dec.toFixed(4),s.roll.toFixed(1),s.rmse.toFixed(1),s.solve_ms,s.age):T().f_nosol;}
+$('st').textContent=x;
+}catch(e){}setTimeout(t,500);}t();
+// 押す向き (0.15 秒ごと。 目標がなければ 1 秒ごと)
+const lvl=v=>v>0?(0.25+0.75*Math.min(1,v/5)):0.08;
+function leds(u,r){$('lu').style.opacity=lvl(u);$('ld').style.opacity=lvl(-u);$('lr').style.opacity=lvl(r);$('ll').style.opacity=lvl(-r);}
+async function tt(){let w=1000;try{const s=await ft('/tg','j');const mk=$('tmk');
+{const m=$('tm');if(s.tg){if(!m.textContent||m.dataset.a==1){m.textContent=s.tn;m.dataset.a=1;}}else if(m.dataset.a==1){m.textContent='';m.dataset.a=0;}}
+if(s.tg){w=150;$('tn2').textContent=s.tn;
+ if(s.ok){const u=s.u,r=s.r;
+  $('tu').textContent=tr(u>=0?'up':'down',Math.abs(u).toFixed(1));$('tr').textContent=tr(r>=0?'right':'left',Math.abs(r).toFixed(1));
+  $('tn2').textContent=s.tn+' ・ '+tr('dist',s.d.toFixed(1));leds(u,r);
+  if(s.x>=0&&s.x<aw&&s.y>=0&&s.y<ah){mk.style.left=(s.x/aw*100)+'%';mk.style.top=(s.y/ah*100)+'%';mk.style.display='block';}else mk.style.display='none';}
+ else{$('tu').textContent='—';$('tr').textContent='—';$('tn2').textContent=s.tn+' ・ '+T().wait;leds(0,0);mk.style.display='none';}}
+else{$('tu').textContent='';$('tr').textContent='';$('tn2').textContent=T().notgt;leds(0,0);mk.style.display='none';}
+}catch(e){}setTimeout(tt,w);}
+// 本機の時計を、 この端末の時刻で合わせる (ページを開いたときと、 5 分ごと)
+async function ts(){try{await ft('/time?ms='+Date.now()+'&off='+new Date().getTimezoneOffset(),'j');}catch(e){}setTimeout(ts,300000);}ts();
+// 視野内の天体 (開いているときだけ、 1.5 秒ごと)
+const fdm=$('fd');
+async function fl(){try{if(fdm.open){const b=$('fl');
+ const j=MODE?await ft('/field?r='+q('fr')+'&m='+q('fm'),'j'):{ok:0};
+ b.textContent='';
+ if(!j.ok)b.textContent=T().fwait;else if(!j.l.length)b.textContent=T().fnone;
+ else j.l.forEach(o=>{const e=document.createElement('button');e.className='sm';e.style.cssText='text-align:left;border-radius:10px';
+  e.textContent=o.n+'  '+(D.TY[o.t]||o.t)+'  '+(o.m>=0?o.m.toFixed(1)+'等':'—')+'  '+(o.u>=0?'↑':'↓')+Math.abs(o.u).toFixed(1)+' '+(o.r>=0?'→':'←')+Math.abs(o.r).toFixed(1);
+  e.onclick=()=>{const p=o.n.split(' ');CAT=p[0];setNum(+p[1]);drawCats();tg();};b.appendChild(e);});}}
+catch(e){}setTimeout(fl,1500);}fl();
+let qn=0,nf=0,tf=performance.now();
+async function ti(){try{
+const z=(!MODE&&$('z').checked)?1:0,sc=(!MODE&&$('h').checked)?1:2;
+const bl=await ft('/frame.bmp?z='+z+'&s='+sc+'&q='+(qn++),'b');
+const im=$('im');const o=im.src;im.src=URL.createObjectURL(bl);
+if(o.startsWith('blob:'))URL.revokeObjectURL(o);
+nf++;const nw=performance.now();if(nw-tf>=2000){dfps=nf*1000/(nw-tf);nf=0;tf=nw;}
+}catch(e){await new Promise(r=>setTimeout(r,300));}setTimeout(ti,10);}
+// 全画面 (ブラウザの上のバーを隠す。 Chrome の Android 版で動く。 使えないブラウザではボタンを隠す)
+const de=document.documentElement,rf=de.requestFullscreen||de.webkitRequestFullscreen;
+const fse=()=>document.fullscreenElement||document.webkitFullscreenElement;
+function fsUpd(){$('fsb').textContent=fse()?T().fsx:T().fs;}
+$('fsb').onclick=()=>{try{const p=fse()?(document.exitFullscreen||document.webkitExitFullscreen).call(document):rf.call(de,{navigationUI:'hide'});if(p&&p.catch)p.catch(nop);}catch(e){}};
+document.addEventListener('fullscreenchange',fsUpd);document.addEventListener('webkitfullscreenchange',fsUpd);
+if(!rf)$('fsb').style.display='none';
+ap();mkWheels();drawCats();drawHist();tt();ti();
+</script></body></html>

@@ -1,0 +1,8 @@
+build/
+managed_components/
+sdkconfig
+sdkconfig.old
+*.log
+*.pyc
+.DS_Store
+.venv/
