@@ -49,6 +49,7 @@ static int tgt_goto(int cat, int num, int save) {
     tgt_set = 1; view_tgt_ok = 0;
     xSemaphoreGive(tgt_mu);
     if (save) tgt_save(cat, num);
+    trk_target(cat, num);
     ESP_LOGI("tgt", "目標: %s (%s %s) RA=%.4f Dec=%.4f", tgt_name, tgt_type, tgt_con, o->ra, o->dec);
     return 0;
 }
@@ -81,6 +82,7 @@ static int tgt_goto_coords(double ra, double dec) {
     tgt_set = 1; view_tgt_ok = 0;
     xSemaphoreGive(tgt_mu);
     if (bo) tgt_save(bo->cat, bo->num); else tgt_save(-1, 0);
+    trk_target(bo ? bo->cat : 255, bo ? bo->num : 0);
     ESP_LOGI("tgt", "目標 (SkySafari の GoTo): %s RA=%.4f Dec=%.4f%s", tgt_name, ra, dec, bo ? "" : " (近くにカタログの天体なし)");
     return bo != NULL;
 }
@@ -88,6 +90,7 @@ static void tgt_clear(void) {
     tgt_init();
     xSemaphoreTake(tgt_mu, portMAX_DELAY); tgt_set = 0; view_tgt_ok = 0; view_tgt_px = view_tgt_py = -1; xSemaphoreGive(tgt_mu);
     tgt_save(-1, 0);
+    trk_target(254, 0);
     ESP_LOGI("tgt", "目標を解除");
 }
 static void tgt_load(void) {   // 起動時: 前回の目標を戻す

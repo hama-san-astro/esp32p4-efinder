@@ -21,6 +21,7 @@
 #include "cam.h"
 #include "net.h"
 #include "boresight.h"
+#include "track.h"
 #include "target.h"
 #include "viewer.h"
 #include "settings.h"
@@ -216,6 +217,7 @@ void app_main(void) {
     int cfg_gain = cfg_load();   // ブラウザで変えた設定 (ゲイン・露出の方針・ソルブの段・並列)。 NVS は net_start の中で初期化される
     tgt_load();  // 前回の目標 (ブラウザの /goto で決めたもの)
     bs_load();   // 照準のずれ (SkySafari の Sync で決めたもの)。 NVS は net_start の中で初期化される
+    trk_init();   // 航跡ログ (PSRAM)。 NVS は net_start の中で初期化される
     rc = view_start(); ESP_LOGI(TAG, "view_start rc=%d (http://192.168.4.1/)", rc);
     rc = cam_start(); if (rc) { ESP_LOGE(TAG, "cam_start rc=%d", rc); return; }
     ESP_LOGI(TAG, "camera %ux%u RAW8 → 処理 %ux%u (EF_BIN2=%d) exposure range [%.3f, %.1f] ms gain=%d", (unsigned)cam_nw, (unsigned)cam_nh, (unsigned)cam_w, (unsigned)cam_h, CONFIG_EF_BIN2, cam_exp_min_s * 1e3, cam_exp_max_s * 1e3, CONFIG_EF_GAIN);
@@ -299,6 +301,14 @@ void app_main(void) {
             int64_t lu; xSemaphoreTake(g_sol_mu, portMAX_DELAY); lu = g_last_us; xSemaphoreGive(g_sol_mu);
             int age = (solve_mode && lu) ? (int)((esp_timer_get_time() - lu) / 1000) : -1;
             view_age_ms = age;
+            {   // 航跡ログ: 10 秒ごとに、 解けている間だけ、 LX200 に返している照準点を記録する (解けていない間は欠測)
+                static int64_t trk_next_us; int64_t nu = esp_timer_get_time();
+                if (solve_mode && g_pub_valid && age >= 0 && age <= CONFIG_EF_STALE_MS && nu >= trk_next_us) {
+                    trk_next_us = nu + TRK_PERIOD_S * 1000000LL;
+                    xSemaphoreTake(net_mu, portMAX_DELAY); double tra = net_lx.ra_deg, tde = net_lx.dec_deg; xSemaphoreGive(net_mu);
+                    trk_add(tra, tde, tgt_set ? 1 : 0);
+                }
+            }
             if (age > CONFIG_EF_STALE_MS && g_pub_valid) {
                 sm_inval(); g_pub_valid = 0; net_publish(net_lx.ra_deg, net_lx.dec_deg, 0);
                 ESP_LOGW(TAG, "最後に解けてから %d ms → 位置を無効にする (LX200)", age);

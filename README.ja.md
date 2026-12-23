@@ -86,7 +86,7 @@ idf.py build flash monitor
 `tetra3-gen-db --max-fov 14 hip_main.dat t_default.npz` で作った辞書と、バイト単位で同じです。
 
 ```
-python -m esptool --chip esp32p4 -p <PORT> -b 460800 write_flash 0x410000 fov14.bin
+python -m esptool --chip esp32p4 -p <PORT> -b 460800 write_flash 0x510000 fov14.bin
 ```
 
 ### Wi-Fi

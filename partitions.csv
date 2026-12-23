@@ -1,5 +1,8 @@
+# 32MB フラッシュ用。app 5 MB、 dict に辞書 (.bin) を丸ごと書き込む: 0x510000 〜 +25MB
+# track: 航跡ログ (256 KB、 dict の直後)。 0x1E10000 = 0x510000 + 0x1900000
 # Name,  Type, SubType, Offset,   Size
 nvs,      data, nvs,     0x9000,   0x6000
 phy_init, data, phy,     0xf000,   0x1000
 factory,  app,  factory, 0x10000,  0x500000
 dict,     data, 0x40,    0x510000, 0x1900000
+track,    data, 0x41,    0x1E10000, 0x40000

@@ -269,6 +269,7 @@ static esp_err_t view_h_time(httpd_req_t *req) {   // /time?ms=<Date.now()>&off=
         if (httpd_query_key_value(q, "ms", t, sizeof t) == ESP_OK) ms = strtoll(t, NULL, 10);
         if (httpd_query_key_value(q, "off", t, sizeof t) == ESP_OK) off = atoi(t);
         ok = ts_set(ms, off);
+        if (ok) trk_time(ms / 1000);   // 航跡ログに、 時刻合わせを記録する
     }
     int n = snprintf(b, sizeof b, "{\"ok\":%d}", ok);
     httpd_resp_set_hdr(req, "Connection", "close");
@@ -281,7 +282,7 @@ static int view_start(void) {
     view_buf = heap_caps_malloc(1280 * 800, MALLOC_CAP_SPIRAM);
     if (!view_buf) return -1;
     httpd_config_t c = HTTPD_DEFAULT_CONFIG();
-    c.stack_size = 8192; c.core_id = tskNO_AFFINITY; c.lru_purge_enable = true; c.max_uri_handlers = 12;
+    c.stack_size = 8192; c.core_id = tskNO_AFFINITY; c.lru_purge_enable = true; c.max_uri_handlers = 14;
     c.send_wait_timeout = 3; c.recv_wait_timeout = 3; c.max_open_sockets = 4;
     httpd_handle_t s;
     if (httpd_start(&s, &c) != ESP_OK) return -2;
@@ -297,6 +298,9 @@ static int view_start(void) {
     httpd_uri_t u10 = { .uri = "/field", .method = HTTP_GET, .handler = view_h_field };
     httpd_uri_t u11 = { .uri = "/time", .method = HTTP_GET, .handler = view_h_time };
     httpd_register_uri_handler(s, &u4); httpd_register_uri_handler(s, &u5); httpd_register_uri_handler(s, &u6); httpd_register_uri_handler(s, &u7); httpd_register_uri_handler(s, &u8); httpd_register_uri_handler(s, &u9); httpd_register_uri_handler(s, &u10); httpd_register_uri_handler(s, &u11);
+    httpd_uri_t u12 = { .uri = "/track/info", .method = HTTP_GET, .handler = trk_h_info };
+    httpd_uri_t u13 = { .uri = "/track", .method = HTTP_GET, .handler = trk_h_data };
+    httpd_register_uri_handler(s, &u12); httpd_register_uri_handler(s, &u13);
     httpd_register_uri_handler(s, &u1); httpd_register_uri_handler(s, &u2); httpd_register_uri_handler(s, &u3);
     return 0;
 }
