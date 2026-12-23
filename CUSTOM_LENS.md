@@ -55,7 +55,7 @@ tetra3-gen-db --max-fov <画角> <hip_main.dat のパス> fovXX.npz
 python tools/export_db.py fovXX.npz fovXX.bin     # 同じ仮想環境で実行 (tetra3 を読み込みます)
 ```
 
-出力のサイズが、**26 MB (`dict` 区画 = 0x1A00000) 以下**であることを確認してください。
+出力のサイズが、**25 MB (`dict` 区画 = 0x1900000) 以下**であることを確認してください。
 また、PSRAM (32 MB) に辞書を丸ごと読み込むので、大きすぎると、ほかの用途の分が足りなくなります。
 
 目安 (デフォルトの星データから作った**シミュレーション用**の辞書の大きさ。本物の星表では変わります):
@@ -65,10 +65,10 @@ python tools/export_db.py fovXX.npz fovXX.bin     # 同じ仮想環境で実行 
 
 ## 5. 書き込んで、ビルドする
 
-辞書の書き込み先は、`partitions.csv` の `dict` の Offset を見てください (現在 0x410000)。
+辞書の書き込み先は、`partitions.csv` の `dict` の Offset を見てください (現在 0x510000)。
 
 ```
-python -m esptool --chip esp32p4 -p <PORT> -b 460800 write_flash 0x410000 fovXX.bin
+python -m esptool --chip esp32p4 -p <PORT> -b 460800 write_flash 0x510000 fovXX.bin
 ```
 
 `sdkconfig.defaults` の下の 3 行を書き換えます (行がなければ足す)。
