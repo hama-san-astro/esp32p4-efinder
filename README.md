@@ -100,6 +100,7 @@ The default access point is "efinder". **The default password is public.** Chang
 
 - If you use a lithium-ion battery (a power bank), handle it at your own risk. Mind the reduced capacity in the cold.
 - On a ladder in the dark, a delayed or interrupted position display can be dangerous. The device is designed to invalidate the position instead of sending a stale one, but this is not perfect.
+- Heat: power draw is about 0.75 W, so heat should not be a problem on a winter night, but **the temperature inside the case has not been measured**. In summer or in direct sunlight the case may get hot.
 - There is no warranty of any kind for accidents, failures or damage.
 
 ## License and credits
