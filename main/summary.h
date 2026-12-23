@@ -7,6 +7,7 @@
 #include <string.h>
 #include "freertos/FreeRTOS.h"
 #include "esp_log.h"
+#include "esp_heap_caps.h"
 
 #define SM_PERIOD_US 60000000LL
 #define SM_FEW_STARS 8                     // 「星が少ない」の目安 (これ未満だと、 ほぼ解けなかった)
@@ -69,6 +70,11 @@ static void sm_tick(int64_t now_us, int gain) {
     if (now_us - sm_a.t0 < SM_PERIOD_US) return;
     sm_t s;
     portENTER_CRITICAL(&sm_lock); s = sm_a; sm_reset(&sm_a, now_us); portEXIT_CRITICAL(&sm_lock);
+    // メモリの見張り: 内部 RAM の空きが減ると、 Wi-Fi の受信バッファ確保に失敗する (mempool OOM)。 解けていない間も出す
+    ESP_LOGI("mem", "内部 RAM 空き %u (最小 %u、 最大連続 %u、 DMA 対応の最大連続 %u) | PSRAM 空き %u",
+             (unsigned)heap_caps_get_free_size(MALLOC_CAP_INTERNAL), (unsigned)heap_caps_get_minimum_free_size(MALLOC_CAP_INTERNAL),
+             (unsigned)heap_caps_get_largest_free_block(MALLOC_CAP_INTERNAL), (unsigned)heap_caps_get_largest_free_block(MALLOC_CAP_INTERNAL | MALLOC_CAP_DMA),
+             (unsigned)heap_caps_get_free_size(MALLOC_CAP_SPIRAM));
     if (s.n <= 0) return;
     double dt = (now_us - s.t0) * 1e-6;
     ESP_LOGI("sum", "要約 %.0f秒: ソルブ %d 回、 解けた %d (%.0f%%)、 失敗: 一致なし %d, 時間切れ %d, 星不足 %d, 他 %d | 星 平均 %.1f 最小 %d 最大 %d、 %d 個未満 %d 回 (%.0f%%)",
