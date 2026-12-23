@@ -131,7 +131,9 @@ static void trk_fl_restore(void) {
 // RAM の新しい記録を、 フラッシュに追記する。 区画が満杯なら、 次の区画 (一番古いもの) を消して続ける。
 static void trk_flush(void) {
     if (!trk_fl_ok) return;
-    static trk_rec_t tmp[TRK_SLOTS];
+    static trk_rec_t *tmp;   // 内部 RAM を食わないよう PSRAM に置く (esp-hosted の受信バッファが内部 RAM を使うため)
+    if (!tmp) tmp = heap_caps_malloc(sizeof(trk_rec_t) * TRK_SLOTS, MALLOC_CAP_SPIRAM);
+    if (!tmp) return;
     for (;;) {
         if (trk_fo >= TRK_SLOTS) {
             xSemaphoreTake(trk_mu, portMAX_DELAY); uint32_t seq = trk_fl_seq; xSemaphoreGive(trk_mu);
@@ -149,7 +151,14 @@ static void trk_flush(void) {
         trk_fo += n; trk_fl_seq += n;
     }
 }
-static void trk_task(void *arg) { for (;;) { vTaskDelay(pdMS_TO_TICKS(TRK_FLUSH_MS)); trk_flush(); } }
+// 専用タスクは作らない (スタック 4 KB が内部 RAM を食うため)。 メインのループから呼ぶ
+static void trk_poll(void) {
+    static int64_t next_us;
+    int64_t nu = esp_timer_get_time();
+    if (nu < next_us) return;
+    next_us = nu + (int64_t)TRK_FLUSH_MS * 1000;
+    trk_flush();
+}
 
 // NVS は net_start の中で初期化済みの前提
 static void trk_init(void) {
@@ -164,8 +173,8 @@ static void trk_init(void) {
     else ESP_LOGW("trk", "航跡ログ: フラッシュ区画 \"track\" が無い (partitions.csv が古い?)。 RAM だけで記録する");
     trk_rec_t r = { .a = trk_boot, .flags = (uint16_t)(TRK_BOOT << 12) };
     xSemaphoreTake(trk_mu, portMAX_DELAY); trk_put(r); xSemaphoreGive(trk_mu);
-    if (trk_part && trk_fl_ok) xTaskCreate(trk_task, "trk", 4096, NULL, 1, NULL);
     ESP_LOGI("trk", "航跡ログ: RAM %d 件 (%d KB), フラッシュ %s, 起動番号 %u", TRK_N, (int)(sizeof(trk_rec_t) * TRK_N / 1024), trk_fl_ok ? "あり" : "なし", (unsigned)trk_boot);
+    ESP_LOGI("trk", "内部 RAM 空き %u バイト (最小 %u)", (unsigned)heap_caps_get_free_size(MALLOC_CAP_INTERNAL), (unsigned)heap_caps_get_minimum_free_size(MALLOC_CAP_INTERNAL));
 }
 
 // ---- HTTP ----

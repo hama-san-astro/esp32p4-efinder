@@ -308,6 +308,7 @@ void app_main(void) {
                     xSemaphoreTake(net_mu, portMAX_DELAY); double tra = net_lx.ra_deg, tde = net_lx.dec_deg; xSemaphoreGive(net_mu);
                     trk_add(tra, tde, tgt_set ? 1 : 0);
                 }
+                trk_poll();   // 30 秒ごとにフラッシュへ追記
             }
             if (age > CONFIG_EF_STALE_MS && g_pub_valid) {
                 sm_inval(); g_pub_valid = 0; net_publish(net_lx.ra_deg, net_lx.dec_deg, 0);
