@@ -29,7 +29,7 @@ A different lens needs a rebuilt database ([CUSTOM_LENS.md](CUSTOM_LENS.md)). Th
 
 - Captures star images (2×2 binning to 640×360) and plate-solves them on CPU1.
 - Serves the solved position over LX200 (SkySafari: 192.168.4.1, port 4030).
-- Browser UI at http://192.168.4.1/ for image check, focusing, settings and daytime alignment.
+- Browser UI at http://192.168.4.1/ for image check, focusing, settings and daytime alignment. The UI is in English and Japanese (switch with the EN/JA button).
 - Target selection by name or number from M / NGC / IC / Caldwell (13,435 objects).
   It shows the push direction (up/down/left/right and angle) in real time. A SkySafari GoTo also becomes the target.
 - List of objects in the field of view (brightest first, with magnitude; tap to make one the target).
@@ -100,6 +100,7 @@ The default access point is "efinder". **The default password is public.** Chang
 
 - If you use a lithium-ion battery (a power bank), handle it at your own risk. Mind the reduced capacity in the cold.
 - On a ladder in the dark, a delayed or interrupted position display can be dangerous. The device is designed to invalidate the position instead of sending a stale one, but this is not perfect.
+- Not waterproof: the board and camera are bare electronics with no protection against dew, rain or splashes. Keep it dry, and do not use it in rain or heavy dew without your own protection.
 - Heat: power draw is about 0.75 W, so heat should not be a problem on a winter night, but **the temperature inside the case has not been measured**. In summer or in direct sunlight the case may get hot.
 - There is no warranty of any kind for accidents, failures or damage.
 
