@@ -1,6 +1,6 @@
 # やりたいことリスト (efinder_p4)
 
-2026-12-18 時点。上ほど優先。
+2026-12-20 時点。上ほど優先。
 
 ## 夜空での確認(晴れ待ち)
 
@@ -9,16 +9,19 @@
 - [ ] 押す向きの表示が、望遠鏡の実際の動きと合うか(逆なら、反転の設定が要る)
 - [ ] SkySafari の GoTo が、目標になるか。名前(M/NGC/IC/C)が付くか
 - [ ] 「視野内の天体」の一覧が、実際の空と合うか
+- [ ] レンズ前玉の曇り(結露)。湿った夜に、フードだけで足りるか
+- [ ] 暗い場所での漏光: 基板の通電 LED、モバイルバッテリーのランプ(植毛紙やテープで遮光)
+- [ ] 時刻合わせの行(`時刻合わせ: …`)がログに出るか。SD ファイルの日時が正しいか
 - [ ] SD ログ: `sdlog: 書き出しに … ms かかった` と `eh_sdio: mempool OOM` の関係
 
 ## 公開前
 
 - [x] 名前: リポジトリ名は `esp32p4-efinder`(説明的な名前。PiFinder と紛らわしい「○○finder」は避けた)
-- [ ] GitHub の説明文とトピック: 説明文に "plate-solving push-to e-finder for Dobsonian, ESP32-P4, SkySafari (LX200)"、トピックに `plate-solving` `push-to` `electronic-finder` `esp32-p4` `dobsonian` `skysafari`
+- [x] GitHub の説明文とトピック(設定済み): 説明文に "plate-solving push-to e-finder for Dobsonian, ESP32-P4, SkySafari (LX200)"、トピックに `plate-solving` `push-to` `electronic-finder` `esp32-p4` `dobsonian` `skysafari`
 - [x] リポジトリの構成: (b) に決定。必要な C のソースだけを、新しいリポジトリ(`main/` `lib/` `tools/` `licenses/`)にまとめる(`make_repo.sh`)
-- [ ] 新しいリポジトリで、クリーンなビルドが通るか確認(`idf.py set-target esp32p4 && idf.py build`)
-- [ ] README・NOTICE の `[作者名]` と、自分の部分のライセンスを決める
-- [x] `licenses/LICENSE-cedar-server-FSL-1.1-MIT.md` を、cedar-server の `LICENSE.md` からコピー
+- [x] 新しいリポジトリで、クリーンなビルドが通るか確認(`idf.py set-target esp32p4 && idf.py build`)
+- [x] README・NOTICE の作者名(`hama-san`)と、自分の部分のライセンス(PolyForm Noncommercial 1.0.0)を決める
+- [ ] `licenses/LICENSE-cedar-server.md` を、cedar-server の `LICENSE.md` からコピー
 - [ ] NOTICE の GitHub URL(cedar-solve / cedar-detect / cedar-server)を、開いて確認
 - [ ] `EF_AP_PASS`(Kconfig の既定 `efinder123`)の既定値を、公開前に直す
 - [ ] ローカルのパス・個人情報を、ソースから除く
@@ -48,6 +51,22 @@
 - [ ] 音声指示の別デバイス(ESP32-S3 + ESP-SR)。まず、数字の認識を試して、混同表を作る。そのあとで、消費電流を測る
 - [ ] 検出器を、Cedar Detect 以外に置き換える(商用化を考えるときだけ)
 - [ ] 他のレンズ・画角への対応の検証(`CUSTOM_LENS.md` は未検証)
+
+## 公開物・周知の準備
+
+- [ ] 動作の短い動画(望遠鏡に付けた状態、ブラウザの押す向き、SkySafari)
+- [ ] 操作画面のスクリーンショットと、本体写真(位置情報・住所・顔が写っていないか確認。EXIF を消す)
+- [ ] 部品表と費用の目安
+- [ ] Releases に、結合ファイル `efinder_full.bin`(ブートローダ+パーティション+アプリ+辞書、オフセット 0x0)を置く。Windows の Flash Download Tool での書き込み手順(スクリーンショットつき)を、実機で試して書く
+- [ ] ケースの 3D データ(`hardware/`、STEP/STL、`hardware/README.md`)。microSD の引き出し(出っ張り+爪の切り欠き+引き出しタブ)、USB-C と microSD の窓の遮光、フード、はんだ付けなしで作れる構成
+- [ ] Cedar 作者への返信メール(リポジトリの URL を添える)
+- [ ] Cloudy Nights への投稿(動画・画像が揃ってから)
+
+## 後回し(需要が見えてから)
+
+- [ ] 温度計測: チップ温度を `sum` ログに出す(次のパッチのついでに)
+- [ ] レンズ用ヒーター(0.1〜0.2 W の見込み、MOSFET 経由、ブラウザで入切)。はんだ付けが要るので、今は載せない
+- [ ] 観望ログ: 目標を設定した時刻の CSV 記録とダウンロード(既存の「観望ログの CSV」と同じ項目)
 
 ## 既知の問題
 
