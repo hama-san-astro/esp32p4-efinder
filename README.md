@@ -43,15 +43,17 @@ decide in the dark can be chosen from the browser.
 
 ## Measurements (with conditions)
 
-| Item | Value | Conditions |
-|---|---|---|
-| Boot (power on → Wi-Fi AP up) | about 3.5 s | from log timestamps |
-| Current draw | peak 186 mA, typically 140–160 mA (5.19 V, about 0.75 W) | in a dark box, solving a synthetic star field, read by eye from a USB meter |
-| Solve rate on the bench | 7.4–7.5 fps | synthetic stars in a dark box, 100 ms exposure, σ8 pass only |
-| **Night sky, high in the sky (14–24 stars)** | **stable at about 10 fps**, solve time 12–60 ms | one night (2026-12-17), light-polluted site, moonlit, 100 ms exposure |
-| **Night sky, low southern sky (1–8 stars)** | **almost never solves** | same night. Solves with 8 or more stars, unstable with 7, almost always fails with 6 or fewer |
-| 200 ms exposure | about 5 fps (limited by the exposure) | same night. The solve-rate figure was lost with the log |
-| **Performance under a dark sky** | **not tested** | — |
+| Category | Sub-item | Detail | Stars / direction | Settings (exposure, gain, σ) | Result | Status |
+|---|---|---|---|---|---|---|
+| Boot | Power on → Wi-Fi AP up | | | | about 3.5 s | from log timestamps |
+| Current draw | | | | dark box, solving, σ5 pass | peak 186 mA, typically 140–160 mA (5.19 V, about 0.75 W) | read by eye from a USB meter |
+| Solve speed | Bench (dark box) | synthetic stars | | 100 ms exposure, σ8 pass only | 7.4–7.5 fps | synthetic stars in a dark box |
+| Solve speed | Night sky (light-polluted site, first-quarter moonlight) | high in the sky | 14–24 stars | 100 ms exposure | **stable at about 10 fps**, solve time 12–60 ms | one night (2026-12-17) |
+| | | low southern sky | 1–8 stars | 100 ms exposure | **almost never solves** (solves with 8+ stars, unstable with 7, almost always fails with 6 or fewer) | same night |
+| | | low southern sky | | 200 ms exposure | about 5 fps (limited by the exposure). Felt like it mostly solves | same night. No log survived (communication error) |
+| Solve speed | Full-moon night (light-polluted site, moon near the zenith) | near Leo (from the solver result) | 5.0 stars on average (0–10) | 200 ms exposure, gain 64, σ8 pass only | **solved 6% of frames** (12 of 195, first 62 s) | 2026-12-23, log LOG0013. About 64% at 8 stars, 100% at 9+, never at 7 or fewer. No stars until focus was corrected |
+| | | view-only (live view) | about 9–10 stars | 500 ms exposure (about 2 fps) | not usable as a Push-To | same night, by eye |
+| Solve speed | Dark sky | | | | **not tested** | — |
 
 The frame rate follows the exposure time (5–10 fps). Where few stars are visible the exposure has to
 be longer and the frame rate drops. These are data from one site on one night; other sites and other
@@ -59,7 +61,7 @@ optics may behave differently.
 
 ## Not verified / known issues
 
-- Solve rate under a dark sky, and the thresholds of the automatic exposure (20 / 12 stars).
+- Solve rate under a dark sky, and the thresholds of the automatic exposure (30 / 12 stars).
 - Whether the displayed push direction matches the real motion of the telescope (not yet checked on the scope).
 - SkySafari GoTo and the in-field object list (not yet checked under a night sky).
 - At boot the esp-hosted log shows a red `major version mismatch` line (the C6 firmware is old). Wi-Fi, camera and solving work.
