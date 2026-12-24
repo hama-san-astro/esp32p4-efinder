@@ -27,16 +27,19 @@ A different lens needs a rebuilt database ([CUSTOM_LENS.md](CUSTOM_LENS.md)). Th
 
 ## Features
 
-- Captures star images (2×2 binning to 640×360) and plate-solves them on CPU1.
-- Serves the solved position over LX200 (SkySafari: 192.168.4.1, port 4030).
-- Browser UI at http://192.168.4.1/ for image check, focusing, settings and daytime alignment. The UI is in English and Japanese (switch with the EN/JA button).
-- Target selection by name or number from M / NGC / IC / Caldwell (13,435 objects).
+Status tags: **[Verified]** = checked on the real device (see the measurements below for the conditions); **[Testing]** = implemented, not yet checked under a night sky. Ideas that are not built yet are in [ROADMAP.md](ROADMAP.md) (plans, not promises).
+
+- **[Verified]** Captures star images (2×2 binning to 640×360) and plate-solves them on CPU1.
+- **[Verified]** Serves the solved position over LX200 (SkySafari: 192.168.4.1, port 4030).
+- **[Verified]** Browser UI at http://192.168.4.1/ for image check, focusing, settings and daytime alignment. The UI is in English and Japanese (switch with the EN/JA button).
+- **[Testing]** Target selection by name or number from M / NGC / IC / Caldwell (13,435 objects).
   It shows the push direction (up/down/left/right and angle) in real time. A SkySafari GoTo also becomes the target.
-- List of objects in the field of view (brightest first, with magnitude; tap to make one the target).
-- If no solution arrives within a set time (default 0.4 s), it invalidates the position instead of sending a stale one.
-- Automatic exposure (shortens it according to the star count) or a fixed exposure.
-- Logging to an SD card for debugging (the whole log from boot).
-- A summary log every minute (star count, solve rate, exposure).
+- **[Testing]** List of objects in the field of view (brightest first, with magnitude; tap to make one the target).
+- **[Verified]** If no solution arrives within a set time (default 0.4 s), it invalidates the position instead of sending a stale one.
+- **[Testing]** Automatic exposure (shortens it according to the star count) or a fixed exposure.
+- **[Verified]** Logging to an SD card for debugging (the whole log from boot).
+- **[Verified]** A summary log every minute (star count, solve rate, exposure).
+- **[Testing]** Track log: while solving, the aimed position is recorded every 10 seconds, together with boot, time and target changes (stored in a dedicated 256 KB flash area, about 32,700 records, oldest overwritten first; it survives power-off). The browser copies it automatically while the page is open; save it as a CSV or as a self-contained star map (HTML: heat map of where you pointed, replay, objects you stayed on). Open the star map in a web browser such as Chrome or Safari; text viewers and file previews cannot show it. Erasing the log (on the unit and in the browser's copy) is in the advanced settings.
 
 Once mounted on the telescope at night, no PC can be connected, so everything you may need to
 decide in the dark can be chosen from the browser.
@@ -64,6 +67,7 @@ optics may behave differently.
 - Solve rate under a dark sky, and the thresholds of the automatic exposure (30 / 12 stars).
 - Whether the displayed push direction matches the real motion of the telescope (not yet checked on the scope).
 - SkySafari GoTo and the in-field object list (not yet checked under a night sky).
+- The track log and star map with real observing data (only tested indoors and with synthetic data so far).
 - At boot the esp-hosted log shows a red `major version mismatch` line (the C6 firmware is old). Wi-Fi, camera and solving work.
 - Rarely, the Wi-Fi AP does not appear at boot (cause not investigated).
 - There is no setting yet for the camera's mounting orientation; a wrong orientation reverses the push direction.
