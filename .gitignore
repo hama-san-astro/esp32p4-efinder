@@ -6,3 +6,4 @@ sdkconfig.old
 *.pyc
 .DS_Store
 .venv/
+tmp/
