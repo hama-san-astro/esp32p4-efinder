@@ -207,6 +207,7 @@ void app_main(void) {
     g_hot = heap_caps_malloc(sizeof(sd_hot_t) * 256, MALLOC_CAP_SPIRAM);
     int rc = dict_open();
     view_dict_ok = (rc == 0);
+    if (rc == 0) { view_star_tab = DB.star_table; view_nstar = DB.n_stars; }   // 星図の出力用
     if (rc) ESP_LOGW(TAG, "dict_open rc=%d (ソルブ不可。 画像表示のみ)", rc); else ESP_LOGI(TAG, "dict OK");
 #ifdef CONFIG_EF_VIEW_ONLY
     view_solve_req = 0;                       // 起動時は画像表示のみ (ブラウザの /mode で切り替え)

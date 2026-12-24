@@ -89,6 +89,12 @@ pre{margin:0;white-space:pre-wrap;font:13px/1.5 ui-monospace,Menlo,monospace;col
    <button id=bo data-t=offclr></button><label class=btn><input type=checkbox id=sa><span data-t=sync></span></label>
   </div>
  </div>
+ <div class=card id=tkc>
+  <h2 data-t=trk></h2>
+  <div id=tks class=dim></div>
+  <button id=tkm data-t=tkmap></button>
+  <button id=tkb data-t=tkcsv></button>
+ </div>
  <details class=card id=dt><summary data-t=detail></summary><div class=col>
   <div class=fld><span data-t=gain></span><input type=text id=pg inputmode=decimal></div>
   <div class=fld><span data-t=dsig></span><input type=text id=ps inputmode=decimal></div>
@@ -102,6 +108,9 @@ pre{margin:0;white-space:pre-wrap;font:13px/1.5 ui-monospace,Menlo,monospace;col
   <div class=fld><span data-t=nstar></span><input type=text id=sn inputmode=numeric></div>
   <button id=bst data-t=apply></button>
   <label><input type=checkbox id=pp><span data-t=par></span></label>
+  <div class=dim data-t=trk></div>
+  <button id=tkx data-t=tkdev></button>
+  <div id=tkxs class=dim></div>
   <button id=brs data-t=reset></button>
   <pre id=st></pre>
  </div></details>
@@ -116,6 +125,7 @@ const D={ja:{
  fs:'全画面',fsx:'全画面を解除',m_view:'表示のみ',m_solve:'ソルブ',s_ok:'解 OK',s_old:'解が古い',s_none:'解なし',nodict:'辞書なし',stars:'星 {0}',fps:'撮像 {0} fps',age:'解の古さ {0} s',
  up:'上 {0}°',down:'下 {0}°',right:'右 {0}°',left:'左 {0}°',dist:'距離 {0}°',notgt:'目標なし',wait:'解を待っています',notfound:'見つかりません',neterr:'通信エラー',
  confirm:'保存した設定を消して、既定に戻します',mg:'等',
+ trk:'航跡ログ',tkmap:'星図を保存 (HTML)',tk_mk:'星図を作っています…',tk_mfail:'星図を作れませんでした (本体に つながっていますか?)',tkcsv:'CSV を保存',tkdev:'航跡ログを消す',tk_cdev:'efinder の航跡ログを全部消します ({0} 件)。 消すと戻せません。 よろしいですか?',tk_cunsv:'まだ保存していない位置の記録が {0} 件あります。 消すと戻せません。 それでも消しますか?',tk_busy:'ソルブ中は消せません。 「表示のみ」にしてから行ってください',tk_cdone:'記録を消しました',tk_cfail:'消せませんでした (本体につながっていますか?)',tk_cing:'消しています…',tk_st:'efinder {0} 件 ・ 同期 {1}',tk_wait:'同期待ち',tk_err:'同期できません (efinder の記録は残っています)',tk_nodb:'この端末では保存できません',tk_none:'記録はまだありません',
  f_frame:'フレーム {0}  露出 {1} ms',f_sharp:'ピント指標 {0}  (大きいほど鮮明)',f_stat:'平均 {0}  σ {1}  最大 {2}  星 {3}  ゲイン {4}',
  f_sync:'Sync反映: {0}  照準のずれ: {1}',f_dev:'デバイス',f_sky:'SkySafari 側のみ',f_none:'なし',
  f_rate:'撮像 {0} fps  ソルブ {1} 回/秒  並列 {2}  ブラウザ表示 {3} fps',on:'ON',off:'OFF',
@@ -129,6 +139,7 @@ const D={ja:{
  fs:'Fullscreen',fsx:'Exit fullscreen',m_view:'View only',m_solve:'Solving',s_ok:'Solved',s_old:'Solution stale',s_none:'No solution',nodict:'No database',stars:'Stars {0}',fps:'Capture {0} fps',age:'Solution age {0} s',
  up:'Up {0}°',down:'Down {0}°',right:'Right {0}°',left:'Left {0}°',dist:'Distance {0}°',notgt:'No target',wait:'Waiting for a solution',notfound:'Not found',neterr:'Connection error',
  confirm:'Erase saved settings and restore the defaults?',mg:' mag',
+ trk:'Track log',tkmap:'Save star map (HTML)',tk_mk:'Building the map…',tk_mfail:'Could not build the map (is the unit connected?)',tkcsv:'Save CSV',tkdev:'Erase the track log',tk_cdev:'Erase the whole track log on efinder ({0} records)? This cannot be undone.',tk_cunsv:'{0} position records have not been saved yet. This cannot be undone. Erase anyway?',tk_busy:'Cannot erase while solving. Switch to View only first',tk_cdone:'Erased',tk_cfail:'Could not erase (is the unit connected?)',tk_cing:'Erasing…',tk_st:'efinder {0} records ・ synced {1}',tk_wait:'waiting to sync',tk_err:'Cannot sync (records on efinder are kept)',tk_nodb:'Cannot store on this device',tk_none:'No records yet',
  f_frame:'Frame {0}  Exposure {1} ms',f_sharp:'Focus metric {0}  (higher = sharper)',f_stat:'Mean {0}  σ {1}  Max {2}  Stars {3}  Gain {4}',
  f_sync:'Sync applied: {0}  Aim offset: {1}',f_dev:'Device',f_sky:'SkySafari only',f_none:'None',
  f_rate:'Capture {0} fps  Solves {1}/s  Parallel {2}  Browser {3} fps',on:'ON',off:'OFF',
@@ -246,7 +257,102 @@ function fsUpd(){$('fsb').textContent=fse()?T().fsx:T().fs;}
 $('fsb').onclick=()=>{try{const p=fse()?(document.exitFullscreen||document.webkitExitFullscreen).call(document):rf.call(de,{navigationUI:'hide'});if(p&&p.catch)p.catch(nop);}catch(e){}};
 document.addEventListener('fullscreenchange',fsUpd);document.addEventListener('webkitfullscreenchange',fsUpd);
 if(!rf)$('fsb').style.display='none';
-$('lgb').onclick=()=>{LG=LG=='ja'?'en':'ja';try{localStorage.setItem('lg',LG)}catch(e){}ap();$('lgb').textContent=LG=='ja'?'EN':'JA';};
+// 航跡ログ: 本体の記録 (/track) を 30 秒ごとにこの端末 (IndexedDB) へ写す。 開いていない間の分は、 本体のフラッシュに残っている
+const TK={db:null,n:0,dev:0,last:0,err:0,busy:0},TKP=4294967296;
+function tkOpen(){return new Promise((ok,ng)=>{if(!window.indexedDB){ng(0);return;}const r=indexedDB.open('efinder-track',1);
+ r.onupgradeneeded=()=>{const d=r.result;d.createObjectStore('rec',{keyPath:'k'});d.createObjectStore('meta',{keyPath:'id'});};
+ r.onsuccess=()=>ok(r.result);r.onerror=()=>ng(r.error);});}
+const tkReq=r=>new Promise((ok,ng)=>{r.onsuccess=()=>ok(r.result);r.onerror=()=>ng(r.error);});
+const tkDone=t=>new Promise((ok,ng)=>{t.oncomplete=()=>ok();t.onerror=()=>ng(t.error);t.onabort=()=>ng(t.error);});
+async function tkFetch(u,ms,k){const a=new AbortController();const id=setTimeout(()=>a.abort(),ms);
+ try{const r=await fetch(u,{signal:a.signal});if(!r.ok)throw 0;return k=='j'?await r.json():(k=='t'?await r.text():await r.arrayBuffer());}finally{clearTimeout(id);}}
+function tkShow(){const e=$('tks');if(TK.db===0){e.textContent=T().tk_nodb;return;}
+ if(TK.err){e.textContent=T().tk_err;return;}
+ e.textContent=TK.last?tr('tk_st',TK.dev,new Date(TK.last).toLocaleTimeString()):T().tk_wait;}
+async function tkSync(){if(TK.busy)return;TK.busy=1;
+ try{if(!TK.db)TK.db=await tkOpen();
+  const inf=await tkFetch('/track/info',5000,'j');TK.dev=inf.head-(inf.tail||0);
+  const m=(await tkReq(TK.db.transaction('meta').objectStore('meta').get(1)))||{id:1,gen:0,next:0,cnt:0};
+  if(inf.head<m.next){m.gen++;m.next=0;}      // 本体の連番が戻った (記録が作り直された)。 古い分は別の世代として残す
+  for(let g=0;g<30&&m.next<inf.head;g++){
+   const ab=await tkFetch('/track?from='+m.next+'&n=2000',8000,'a'),dv=new DataView(ab);
+   if(ab.byteLength<16||dv.getUint32(0,true)!=0x324b5254)throw 0;           // 'TRK2'
+   const cnt=dv.getUint16(6,true),from=dv.getUint32(8,true);
+   if(!cnt||ab.byteLength<16+8*cnt)break;
+   const tx=TK.db.transaction(['rec','meta'],'readwrite'),os=tx.objectStore('rec');
+   for(let i=0;i<cnt;i++){const o=16+8*i;os.put({k:m.gen*TKP+from+i,a:dv.getUint16(o,true),b:dv.getUint16(o+2,true),c:dv.getInt16(o+4,true),f:dv.getUint16(o+6,true)});}
+   m.next=from+cnt;m.cnt+=cnt;tx.objectStore('meta').put(m);await tkDone(tx);}
+  TK.n=m.cnt;TK.last=Date.now();TK.err=0;
+ }catch(e){if(TK.db===null||TK.db===0){TK.db=0;}else TK.err=1;}
+ TK.busy=0;tkShow();}
+async function tkAll(){if(!TK.db)TK.db=await tkOpen();return tkReq(TK.db.transaction('rec').objectStore('rec').getAll());}
+// 保存ボタンを押した時点の位置 (ここより前の記録は、 ファイルに入った)。 消す前の警告に使う
+async function tkMark(){try{const m=await tkReq(TK.db.transaction('meta').objectStore('meta').get(1));
+ if(m)localStorage.setItem('tksv',String(m.gen*TKP+m.next));}catch(e){}}
+const TKC=['M','NGC','IC','C','Abell'],p2=n=>String(n).padStart(2,'0');
+const tkTime=s=>{const d=new Date(s*1000);return d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate())+' '+p2(d.getHours())+':'+p2(d.getMinutes())+':'+p2(d.getSeconds());};
+// 記録の列から、 位置の点の列を作る。 起動ごとに、 「時刻」記録で実時刻を復元する (時刻記録のない起動は、 時刻なし = -1)
+function tkPoints(rows){
+ const kind=r=>(r.f>>12)&7,off=[];let bi=-1;
+ for(const r of rows){const k=kind(r);if(k==1){bi++;off[bi]=null;}
+  else if(k==2&&bi>=0){off[bi]=r.b+(r.c&0xFFFF)*65536-r.a*10;}}
+ const pts=[];let cur='',boot=0;bi=-1;
+ for(const r of rows){const k=kind(r);
+  if(k==1){bi++;boot=r.a;cur='';}
+  else if(k==3){const c=r.c;cur=c==254?'':(c==255?'SkySafari':(TKC[c]||('cat'+c))+' '+r.b);}
+  else if(k==0&&bi>=0)pts.push({boot:boot,t:off[bi]==null?-1:off[bi]+r.a*10,el:r.a*10,ra:r.b/65536*360,dec:r.c/32767*90,tg:(r.f&1)?cur:''});}
+ return pts;}
+function tkMakeCsv(rows){let out='boot,time,elapsed_s,ra_deg,dec_deg,target\n';
+ for(const p of tkPoints(rows))out+=p.boot+','+(p.t<0?'':tkTime(p.t))+','+p.el+','+p.ra.toFixed(3)+','+p.dec.toFixed(3)+','+p.tg+'\n';
+ return out;}
+function tkSave(txt,type,nm){const u=URL.createObjectURL(new Blob([txt],{type:type})),a=document.createElement('a');
+ a.href=u;a.download=nm;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),10000);}
+const tkStamp=()=>{const d=new Date();return d.getFullYear()+p2(d.getMonth()+1)+p2(d.getDate())+'-'+p2(d.getHours())+p2(d.getMinutes());};
+async function tkCsv(){try{await tkSync();const rows=await tkAll();
+  if(!rows.length){$('tks').textContent=T().tk_none;return;}
+  tkSave(tkMakeCsv(rows),'text/csv','efinder-track-'+tkStamp()+'.csv');await tkMark();
+ }catch(e){tkShow();}}
+// 星図 (HTML 1 枚): 本体から星 (/stars) と天体 (/dso) とひな形 (/trkmap) をもらい、 記録と合わせて、 自己完結のファイルにする
+const TKT=['G','G','G','G','C','C','C','P'];   // 天体の種類 (CAT_TYPE_NAME の並び) → 図の記号: G 銀河 / C 星団 / P 惑星状星雲 / N そのほか
+async function tkMap(){try{$('tks').textContent=T().tk_mk;await tkSync();const rows=await tkAll();
+  if(!rows.length){$('tks').textContent=T().tk_none;return;}
+  const pts=tkPoints(rows);
+  const sb=new DataView(await tkFetch('/stars?m=63',20000,'a')),S=[];
+  if(sb.getUint32(0,true)!=0x31525453)throw 0;                                  // 'STR1'
+  for(let o=8;o+5<=sb.byteLength;o+=5)S.push(Math.round(sb.getUint16(o,true)/65536*36000),Math.round(sb.getInt16(o+2,true)/32767*9000),sb.getInt8(o+4));
+  const db=new DataView(await tkFetch('/dso?m=105',20000,'a')),Dl=[];
+  if(db.getUint32(0,true)!=0x314f5344)throw 0;                                  // 'DSO1'
+  for(let o=8;o+13<=db.byteLength;o+=13){const c=db.getUint8(o),ty=db.getUint8(o+1),n=db.getUint16(o+2,true),m=db.getUint8(o+12);
+   Dl.push([+db.getFloat32(o+4,true).toFixed(2),+db.getFloat32(o+8,true).toFixed(2),TKT[ty]||'N',m==255?99:m,(TKC[c]||'?')+n]);}
+  const Ms=Dl.filter(x=>x[4][0]=='M'),near=(a,b)=>Math.hypot(((a[0]-b[0]+540)%360-180)*Math.cos(a[1]*Math.PI/180),a[1]-b[1])<0.2;
+  const D=Dl.filter(x=>x[4][0]=='M'||!Ms.some(m=>near(x,m)));      // M の近くにある NGC は、 重複なので省く
+  const P=[],Tt=[],K=[],B=[],E=[];let prev='';
+  pts.forEach((p,i)=>{P.push(Math.round(p.ra*100),Math.round(p.dec*100));Tt.push(p.t);K.push(p.el);B.push(p.boot);if(p.tg&&p.tg!=prev)E.push([i,p.tg]);prev=p.tg;});
+  const tpl=await tkFetch('/trkmap',10000,'t');
+  const data='const DATA='+JSON.stringify({L:LG,S:S,D:D,P:P,T:Tt,K:K,B:B,E:E})+';';
+  tkSave(tpl.replace('%DATA%',()=>data),'text/html','efinder-trackmap-'+tkStamp()+'.html');await tkMark();
+  tkShow();
+ }catch(e){$('tks').textContent=T().tk_mfail;}}
+$('tkb').onclick=tkCsv;$('tkm').onclick=tkMap;
+$('tkx').onclick=async()=>{const o=$('tkxs');o.textContent='';
+ try{await tkSync();const inf=await tkFetch('/track/info',5000,'j'),h0=inf.head;
+  let sv=0;try{sv=+localStorage.getItem('tksv')||0;}catch(e){}
+  const rows=await tkAll(),un=rows.filter(r=>r.k>=sv&&((r.f>>12)&7)==0).length;       // 保存していない位置の記録
+  if(!confirm(un>0?tr('tk_cunsv',un):tr('tk_cdev',inf.head-(inf.tail||0))))return;
+  o.textContent=T().tk_cing;
+  const r=await fetch('/track/clear',{method:'POST'});
+  if(r.status==409){o.textContent=T().tk_busy;return;}
+  if(!r.ok)throw 0;
+  for(let i=0;i<20;i++){await new Promise(f=>setTimeout(f,1000));const n=await tkFetch('/track/info',5000,'j');
+   if(n.tail>=h0){
+    if(!TK.db)TK.db=await tkOpen();                                                    // このブラウザの写しも消す
+    const tx=TK.db.transaction(['rec','meta'],'readwrite');tx.objectStore('rec').clear();tx.objectStore('meta').clear();await tkDone(tx);
+    try{localStorage.removeItem('tksv');}catch(e){}
+    o.textContent=T().tk_cdone;TK.busy=0;TK.last=0;tkSync();return;}}
+  throw 0;
+ }catch(e){o.textContent=T().tk_cfail;}};
+setInterval(tkSync,30000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)tkSync();});
+$('lgb').onclick=()=>{LG=LG=='ja'?'en':'ja';try{localStorage.setItem('lg',LG)}catch(e){}ap();tkShow();$('lgb').textContent=LG=='ja'?'EN':'JA';};
 $('lgb').textContent=LG=='ja'?'EN':'JA';
-ap();mkWheels();drawCats();drawHist();tt();ti();
+ap();mkWheels();drawCats();drawHist();tt();ti();tkSync();
 </script></body></html>

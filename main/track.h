@@ -13,6 +13,7 @@
 //   tick = 起動からの 10 秒単位。 起動ごとに 0 から。 実際の時刻は、 同じ起動の「時刻」記録から、 ブラウザが復元する。
 //   設計: docs/DESIGN-TRACK-LOG.md
 #pragma once
+#include <time.h>
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -48,6 +49,8 @@ static SemaphoreHandle_t trk_mu;
 static const esp_partition_t *trk_part;
 static uint32_t trk_nsect, trk_fs, trk_fo, trk_fl_seq;   // 書いている区画、 区画内の次の枠、 フラッシュに書き終えた連番
 static int trk_fl_ok;
+static volatile int trk_clear_req;      // 1: 記録の消去を依頼 (実行は trk_poll。 フラッシュの書き込みと同じ場所で行う)
+static int64_t trk_time_last_us;       // 直近に「時刻」記録を書いた時刻 (消去のあとに 0 に戻して、 すぐ書き直す)
 
 static uint16_t trk_tick(void) { return (uint16_t)((esp_timer_get_time() / (TRK_PERIOD_S * 1000000LL)) & 0xFFFF); }
 
@@ -72,11 +75,10 @@ static void trk_target(int cat, int num) {
 }
 // ブラウザ (または SkySafari) から時刻をもらったとき。 30 分に 1 回だけ記録する
 static void trk_time(int64_t epoch_s) {
-    static int64_t last_us;
     if (!trk_buf || epoch_s < 1700000000LL) return;
     int64_t now = esp_timer_get_time();
-    if (last_us && now - last_us < 1800LL * 1000000LL) return;
-    last_us = now;
+    if (trk_time_last_us && now - trk_time_last_us < 1800LL * 1000000LL) return;
+    trk_time_last_us = now;
     trk_rec_t r = { .a = trk_tick(), .b = (uint16_t)(epoch_s & 0xFFFF), .c = (int16_t)((epoch_s >> 16) & 0xFFFF), .flags = (uint16_t)(TRK_TIME << 12) };
     xSemaphoreTake(trk_mu, portMAX_DELAY); trk_put(r); xSemaphoreGive(trk_mu);
 }
@@ -152,8 +154,27 @@ static void trk_flush(void) {
     }
 }
 // 専用タスクは作らない (スタック 4 KB が内部 RAM を食うため)。 メインのループから呼ぶ
+// 記録を全部消す (連番は続ける。 ブラウザに写してある分とずれない)。 フラッシュの消去に 1〜3 秒かかるので、 ソルブ中は依頼を受けない
+static void trk_do_clear(void) {
+    if (!trk_buf) return;
+    xSemaphoreTake(trk_mu, portMAX_DELAY); uint32_t h = trk_head; trk_tail_min = h; xSemaphoreGive(trk_mu);   // RAM の分は、 これで読めなくなる
+    if (trk_part) {
+        trk_fl_seq = h;
+        trk_fl_ok = 0;
+        int ok = 1;
+        for (uint32_t s = 0; s < trk_nsect && ok; s++) ok = esp_partition_erase_range(trk_part, s * TRK_SECT, TRK_SECT) == ESP_OK;
+        trk_fl_ok = ok && trk_fl_new_sector(0, h);
+        if (!trk_fl_ok) ESP_LOGW("trk", "航跡ログ: フラッシュの消去に失敗。 以後は RAM だけ");
+    }
+    trk_rec_t b = { .a = trk_boot, .flags = (uint16_t)(TRK_BOOT << 12) };   // 消したあとの先頭に、 起動の記録と時刻を置き直す
+    xSemaphoreTake(trk_mu, portMAX_DELAY); trk_put(b); xSemaphoreGive(trk_mu);
+    trk_time_last_us = 0; trk_time((int64_t)time(NULL));
+    ESP_LOGI("trk", "航跡ログ: 全部消した (連番 %u から)", (unsigned)h);
+}
+
 static void trk_poll(void) {
     static int64_t next_us;
+    if (trk_clear_req) { trk_clear_req = 0; trk_do_clear(); next_us = esp_timer_get_time() + (int64_t)TRK_FLUSH_MS * 1000; return; }
     int64_t nu = esp_timer_get_time();
     if (nu < next_us) return;
     next_us = nu + (int64_t)TRK_FLUSH_MS * 1000;

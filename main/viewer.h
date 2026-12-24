@@ -16,6 +16,8 @@
 #include <stdio.h>
 #include "esp_log.h"
 #include "page_html.h"   // 画面 (tools/page.html から tools/gen_page.py で作る)
+#include "trkmap_html.h"  // 星図 (航跡) の HTML のひな形 (tools/trkmap.html から作る)
+#include "starmap.h"
 
 static uint8_t *view_buf;                 // 最新フレームの複製 (PSRAM)
 static uint32_t view_w, view_h;
@@ -24,6 +26,7 @@ static volatile uint32_t view_seq;
 static double view_sharp, view_mean, view_sigma, view_exp_ms;
 static int view_max, view_stars;
 static volatile int view_solve_req;       // 1: ソルブ動作, 0: 画像表示のみ (/mode で切り替え)
+static const float *view_star_tab; static uint32_t view_nstar;   // 辞書の星表 (星図の出力用。 main が辞書を開いたあとにセット)
 static volatile int view_dict_ok;         // 辞書が開けたか
 static volatile int view_sol_status = -1; // 直近のソルブ結果 (1 = 解けた, -1 = 未実行)
 static double view_ra, view_dec, view_roll, view_rmse, view_solve_ms;
@@ -163,6 +166,15 @@ static esp_err_t view_h_mode(httpd_req_t *req) {
     return httpd_resp_send(req, "ok", 2);
 }
 
+// POST /track/clear: 本体の航跡ログを全部消す。 ソルブ中は 409 (消去でフレームが止まるため)。 実行は主ループの trk_poll
+static esp_err_t view_h_trkclear(httpd_req_t *req) {
+    httpd_resp_set_hdr(req, "Connection", "close"); httpd_resp_set_hdr(req, "Cache-Control", "no-store");
+    if (view_solve_req) { httpd_resp_set_status(req, "409 Conflict"); return httpd_resp_send(req, "busy", 4); }
+    trk_clear_req = 1;
+    ESP_LOGI("view", "航跡ログの消去を依頼された");
+    return httpd_resp_send(req, "ok", 2);
+}
+
 static esp_err_t view_h_param(httpd_req_t *req) {   // /param?g=ゲイン&s=σ&e=露出ms (省略した項目は変えない)
     char q[64], t[16];
     if (httpd_req_get_url_query_str(req, q, sizeof q) == ESP_OK) {
@@ -263,6 +275,52 @@ static esp_err_t view_h_field(httpd_req_t *req) {   // /field?r=10&m=120 : 照�
     return httpd_resp_send(req, b, n);
 }
 
+// 星図の出力: 星と天体の表 (形式は starmap.h)。 ブラウザが取って、 星図の HTML に埋める。 4 KB ずつ送る
+static esp_err_t smap_send(httpd_req_t *req, const char *magic, uint32_t count, uint8_t *buf, size_t recsz, int kind, int lim) {
+    uint8_t hd[8]; memcpy(hd, magic, 4); memcpy(hd + 4, &count, 4);
+    httpd_resp_set_hdr(req, "Connection", "close"); httpd_resp_set_hdr(req, "Cache-Control", "no-store");
+    httpd_resp_set_type(req, "application/octet-stream");
+    if (httpd_resp_send_chunk(req, (const char *)hd, 8) != ESP_OK) return ESP_FAIL;
+    size_t fill = 0; const size_t cap = 1950 / recsz * recsz;
+    if (kind == 0) {
+        for (uint32_t i = 0; i < view_nstar; i++) {
+            const float *s = &view_star_tab[(size_t)i * 6];
+            if (!smap_star_pick(s, lim)) continue;
+            smap_star_enc(s, buf + fill); fill += recsz;
+            if (fill >= cap) { if (httpd_resp_send_chunk(req, (const char *)buf, fill) != ESP_OK) return ESP_FAIL; fill = 0; }
+        }
+    } else {
+        for (size_t i = 0; i < CAT_COUNT; i++) {
+            const cat_obj_t *o = &CAT_DATA[i];
+            if (!smap_dso_pick(o->cat, o->type, o->mag, lim)) continue;
+            smap_dso_enc(o->cat, o->type, o->num, o->ra, o->dec, o->mag, buf + fill); fill += recsz;
+            if (fill >= cap) { if (httpd_resp_send_chunk(req, (const char *)buf, fill) != ESP_OK) return ESP_FAIL; fill = 0; }
+        }
+    }
+    if (fill && httpd_resp_send_chunk(req, (const char *)buf, fill) != ESP_OK) return ESP_FAIL;
+    return httpd_resp_send_chunk(req, NULL, 0);
+}
+static int smap_lim(httpd_req_t *req, int def, int mx) {
+    char q[24], t[12]; int m = def;
+    if (httpd_req_get_url_query_str(req, q, sizeof q) == ESP_OK && httpd_query_key_value(q, "m", t, sizeof t) == ESP_OK) m = atoi(t);
+    return m < -20 ? -20 : (m > mx ? mx : m);
+}
+static esp_err_t view_h_stars(httpd_req_t *req) {   // /stars?m=63 : 辞書の星のうち、 等級 m/10 以下 (既定 6.3 等)
+    int lim = smap_lim(req, 63, 120); uint32_t n = 0; uint8_t buf[1960];
+    for (uint32_t i = 0; i < view_nstar; i++) if (smap_star_pick(&view_star_tab[(size_t)i * 6], lim)) n++;
+    return smap_send(req, "STR1", n, buf, SMAP_STAR_REC, 0, lim);
+}
+static esp_err_t view_h_dso(httpd_req_t *req) {     // /dso?m=105 : M 全部と、 NGC / IC / C のうち 10.5 等以下
+    int lim = smap_lim(req, 105, 254); uint32_t n = 0; uint8_t buf[1960];
+    for (size_t i = 0; i < CAT_COUNT; i++) if (smap_dso_pick(CAT_DATA[i].cat, CAT_DATA[i].type, CAT_DATA[i].mag, lim)) n++;
+    return smap_send(req, "DSO1", n, buf, SMAP_DSO_REC, 1, lim);
+}
+static esp_err_t view_h_trkmap(httpd_req_t *req) {  // /trkmap : 星図の HTML のひな形 (データはブラウザが埋めて、 ファイルとして保存する)
+    httpd_resp_set_hdr(req, "Cache-Control", "no-store");
+    httpd_resp_set_type(req, "text/html; charset=utf-8");
+    return httpd_resp_send(req, trkmap, sizeof trkmap - 1);
+}
+
 static esp_err_t view_h_time(httpd_req_t *req) {   // /time?ms=<Date.now()>&off=<getTimezoneOffset()> : ブラウザの時刻で、 本機の時計を合わせる
     char q[64], t[24], b[24]; int64_t ms = 0; int off = 0, ok = 0;
     if (httpd_req_get_url_query_str(req, q, sizeof q) == ESP_OK) {
@@ -282,7 +340,7 @@ static int view_start(void) {
     view_buf = heap_caps_malloc(1280 * 800, MALLOC_CAP_SPIRAM);
     if (!view_buf) return -1;
     httpd_config_t c = HTTPD_DEFAULT_CONFIG();
-    c.stack_size = 8192; c.core_id = tskNO_AFFINITY; c.lru_purge_enable = true; c.max_uri_handlers = 14;
+    c.stack_size = 8192; c.core_id = tskNO_AFFINITY; c.lru_purge_enable = true; c.max_uri_handlers = 20;
     c.send_wait_timeout = 3; c.recv_wait_timeout = 3; c.max_open_sockets = 4;
     httpd_handle_t s;
     if (httpd_start(&s, &c) != ESP_OK) return -2;
@@ -301,6 +359,12 @@ static int view_start(void) {
     httpd_uri_t u12 = { .uri = "/track/info", .method = HTTP_GET, .handler = trk_h_info };
     httpd_uri_t u13 = { .uri = "/track", .method = HTTP_GET, .handler = trk_h_data };
     httpd_register_uri_handler(s, &u12); httpd_register_uri_handler(s, &u13);
+    httpd_uri_t u14 = { .uri = "/stars", .method = HTTP_GET, .handler = view_h_stars };
+    httpd_uri_t u15 = { .uri = "/dso", .method = HTTP_GET, .handler = view_h_dso };
+    httpd_uri_t u16 = { .uri = "/trkmap", .method = HTTP_GET, .handler = view_h_trkmap };
+    httpd_register_uri_handler(s, &u14); httpd_register_uri_handler(s, &u15); httpd_register_uri_handler(s, &u16);
+    httpd_uri_t u17 = { .uri = "/track/clear", .method = HTTP_POST, .handler = view_h_trkclear };
+    httpd_register_uri_handler(s, &u17);
     httpd_register_uri_handler(s, &u1); httpd_register_uri_handler(s, &u2); httpd_register_uri_handler(s, &u3);
     return 0;
 }
