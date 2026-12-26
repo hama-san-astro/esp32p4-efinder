@@ -45,6 +45,12 @@ Status tags: **[Verified]** = checked on the real device (see the measurements b
 Once mounted on the telescope at night, no PC can be connected, so everything you may need to
 decide in the dark can be chosen from the browser.
 
+## Screenshot
+
+![Browser UI (English)](docs/images/ui-main-en.png)
+
+The browser UI on a tablet (Android Chrome). Taken indoors in "View only" mode, so it shows no stars and no push direction. Screens taken under a night sky will be added later. The UI switches between English and Japanese with the JA / EN button.
+
 ## Measurements (with conditions)
 
 | Category | Sub-item | Detail | Stars / direction | Settings (exposure, gain, σ) | Result | Status |
