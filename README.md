@@ -75,6 +75,21 @@ optics may behave differently.
 - Daytime alignment assumes a landmark 500 m or more away (closer ones show parallax).
 - Whether the Sync correction is applied twice needs checking under a real sky.
 
+## Quick start: flash the prebuilt image (no build needed)
+
+`efinder_full.bin` on the Releases page holds everything in one file: bootloader, partition table, firmware and the star database (`fov14.bin`, for the 14° lens only). It is for the board and lens in "Verified configuration" above.
+
+1. Download `efinder_full.bin` and check that its SHA-256 matches the one in the release notes.
+2. **Windows:** use Espressif's *Flash Download Tool*, **version 3.9.11 or later** (older versions do not support ESP32-P4 rev 3.2). Unzip it and run the `.exe`.
+   - In the first window choose ChipType **ESP32-P4**, WorkMode **Develop**, LoadMode **UART**, then OK.
+   - Choose `efinder_full.bin`, set the address to **`0x0`**, and tick the check box on the left. Keep the file in a short path such as `C:\efinder\`.
+   - COM: the board's port (in Device Manager it appears as "USB-Enhanced-SERIAL CH343"). BAUD: `460800`. Close any serial monitor first; the port cannot be shared.
+   - Press **START**. It writes and then verifies; wait for **FINISH** (a few minutes for about 15 MB). **Do not press ERASE**: it would also delete your saved settings and track log.
+3. **Mac / Linux:** `python -m esptool --chip esp32p4 -p <PORT> -b 460800 write_flash 0x0 efinder_full.bin`
+4. Power-cycle the board. The Wi-Fi network "efinder" appears. **Change the default password** first (see Wi-Fi below).
+
+This image does not touch the settings area or the track-log area, so a normal re-flash keeps both.
+
 ## Build
 
 Install ESP-IDF 5.5.6 first.
