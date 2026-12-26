@@ -24,6 +24,7 @@ The repository name `esp32p4-efinder` is descriptive on purpose; it is not a bra
 | Toolchain | ESP-IDF 5.5.6 |
 
 A different lens needs a rebuilt database ([CUSTOM_LENS.md](CUSTOM_LENS.md)). The author has not tried any other configuration.
+Parts list with rough prices: [BOM.md](BOM.md).
 
 ## Features
 
