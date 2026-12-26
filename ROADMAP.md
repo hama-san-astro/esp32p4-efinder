@@ -15,6 +15,7 @@ Status tags used in the README: **[Verified]** (checked on the real device), **[
 ## [Planned] — I intend to build these
 
 - Setting for the camera's mounting orientation (rotation / flip) in the browser.
+- Change the Wi-Fi password from the browser (stored on the unit), so the prebuilt image can be secured without rebuilding.
 - Observing list (paste names, import SkySafari `.skylist`).
 - Bookmarks (★) for GoTo targets and selected targets, also shown in the track-log star map.
 - Abell catalog (the data is not in the database yet).

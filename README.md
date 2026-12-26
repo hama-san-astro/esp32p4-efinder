@@ -86,7 +86,7 @@ optics may behave differently.
    - COM: the board's port (in Device Manager it appears as "USB-Enhanced-SERIAL CH343"). BAUD: `460800`. Close any serial monitor first; the port cannot be shared.
    - Press **START**. It writes and then verifies; wait for **FINISH** (a few minutes for about 15 MB). **Do not press ERASE**: it would also delete your saved settings and track log.
 3. **Mac / Linux:** `python -m esptool --chip esp32p4 -p <PORT> -b 460800 write_flash 0x0 efinder_full.bin`
-4. Power-cycle the board. The Wi-Fi network "efinder" appears. **Change the default password** first (see Wi-Fi below).
+4. Power-cycle the board. The Wi-Fi network "efinder" appears. The prebuilt image uses the **public default password** (`efinder123`); it can only be changed by rebuilding (see Wi-Fi below).
 
 This image does not touch the settings area or the track-log area, so a normal re-flash keeps both.
 
@@ -115,8 +115,10 @@ python -m esptool --chip esp32p4 -p <PORT> -b 460800 write_flash 0x510000 fov14.
 
 ### Wi-Fi
 
-The default access point is "efinder". **The default password is public.** Change `EF_AP_PASS`
-(default `efinder123`) with `idf.py menuconfig` before use.
+The default access point is "efinder". **The default password (`efinder123`) is public, and the prebuilt image uses it.**
+Anyone within Wi-Fi range who knows it can join, see the camera image and change settings. The unit has no internet
+connection and holds no personal data, but keep this in mind. To set your own password, change `EF_AP_PASS` with
+`idf.py menuconfig` and rebuild. (Changing it from the browser is on the [roadmap](ROADMAP.md).)
 
 ## Safety
 
