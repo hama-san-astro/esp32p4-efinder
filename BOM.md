@@ -12,7 +12,7 @@ Prices are rough, include discounts at the time, and will differ for you. The to
 | Camera | **OV9281** monochrome global-shutter module (Raspberry Pi type, MIPI-CSI). The original 110° lens and its holder are replaced (see below). It came with two ribbon cables | 1 | 2,600 |
 | Lens | **16 mm, F1.2, 1/2.5", M12 (P0.5), no IR filter** | 1 | 1,700 |
 | Lens holder | **M12 lens holder, 18 mm hole spacing** (sold in sets of 5) | 1 set | 200 |
-| Ribbon cable | **FPC, 15 pin, 8 cm**: camera module → board camera connector | 2 | 650 |
+| Ribbon cable | **FPC, 8 cm, Raspberry Pi camera type: 15 pin (1.0 mm pitch) ⇄ 22 pin (0.5 mm pitch) adapter cable**: camera module → board camera connector | 2 | 650 |
 | microSD card | Any card (used only for the debug log). Not fixed yet | 1 | — |
 | Power | 5 V from a USB-C power source (mobile battery). About 0.75 W when solving (typically 140–160 mA at 5.19 V). Not fixed yet | 1 | — |
 | **Total (without microSD and power)** | | | **about 8,000** |
@@ -20,7 +20,7 @@ Prices are rough, include discounts at the time, and will differ for you. The to
 ## Notes
 
 - **Lens swap:** take off the camera module's original lens and holder, and fit the M12 holder and the 16 mm F1.2 lens. The field of view is about 14° horizontally. A different lens needs a rebuilt star database ([CUSTOM_LENS.md](CUSTOM_LENS.md)).
-- **Connection:** camera module → FPC cable → the board's camera connector. Check that the connector and pin count of your board match the cable before you buy.
+- **Connection:** camera module → FPC cable → the board's camera connector. The cable converts between the two Raspberry Pi camera connector sizes (15 pin / 1.0 mm and 22 pin / 0.5 mm), so check the connector size on both your camera module and your board before you buy.
 - **No IR filter** on the lens is the author's choice for sensitivity; its effect on solving has not been compared.
 - **Case, light-proofing and the battery are not decided yet.** The author's unit is still an open prototype. A case (3D data) is planned; see [ROADMAP.md](ROADMAP.md). At a dark site, cover the board's power LED and the mobile battery's lamp.
 - Only this combination has been tried. Other boards, cameras and lenses may work, but they are untested.
