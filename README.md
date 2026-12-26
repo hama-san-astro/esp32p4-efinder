@@ -45,6 +45,12 @@ Status tags: **[Verified]** = checked on the real device (see the measurements b
 Once mounted on the telescope at night, no PC can be connected, so everything you may need to
 decide in the dark can be chosen from the browser.
 
+## Photo of the prototype
+
+![Prototype: board, camera and lens on a 3D-printed bracket (ruler in cm)](docs/images/photo-skeleton.jpg)
+
+The author's current prototype, an **open skeleton**: the board and the camera module with the 16 mm lens are held by a 3D-printed bracket. There is no case and no light-proofing yet. The board's power LED and the lamp of the USB cable are lit, so cover them at a dark site. The data for the bracket is not published yet (see [ROADMAP.md](ROADMAP.md)).
+
 ## Screenshot
 
 ![Browser UI (English)](docs/images/ui-main-en.png)
