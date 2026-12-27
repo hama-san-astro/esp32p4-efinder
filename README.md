@@ -136,7 +136,7 @@ There is no support, but these are the common cases.
 | Symptom | Things to check |
 |---|---|
 | The Wi-Fi network "efinder" does not appear | Wait about 5 seconds after power-on. Rarely the access point does not come up at boot (cause not investigated): power-cycle the board. |
-| The page does not open / "Connection error" | The phone must be joined to "efinder" (default password `efinder123`). The phone may switch back to another network because "efinder" has no internet; turn off any "switch to mobile data" option. Open http://192.168.4.1/ |
+| The page does not open / "Connection error" | The phone must be joined to "efinder" (default password `efinder123`). "efinder" has no internet, so the phone may switch back to another network that has it (seen on an iPhone near a home router). In the field there is usually no other network, so this mostly happens at home: move away from the other network, or turn off its auto-join in the phone's Wi-Fi settings. Open http://192.168.4.1/ |
 | No stars in the image | Focus (watch the "Focus metric" in View only mode; in one test no stars appeared until the focus was corrected). Remove the lens cap. At night, raise the exposure or gain. A daytime or indoor image will show no stars. |
 | Stars are visible but it never says "Solved" | It needs about 8 or more stars (my tests: 9+ solved reliably, 7–8 unstable, 6 or fewer almost never). Point at a richer part of the sky, or use a longer exposure. Bright moonlight and low southern skies in a light-polluted site make it harder. |
 | It says "No database" | The star database was not written. Flash the full image again (see Quick start) and do not skip the database. |
