@@ -84,7 +84,7 @@ Settings you may want at night (exposure, gain, solve stages) are under "Advance
 
 - **Camera orientation:** there is no software setting yet. After mounting the camera, check in daytime: set a target, then push the telescope the way the page says. The distance should shrink. If it grows, the directions are reversed, so rotate the camera module until they agree. This check has not been done on a real telescope yet.
 - **Power:** the board runs from 5 V USB and draws about 0.75 W (peak 186 mA in my measurement). Some power banks switch off when the current is very low; if yours does, use one with a "low-current mode" or add a small load.
-- **microSD card:** it is used only to write debug logs. The unit runs without a card (confirmed, but not over a long session).
+- **microSD card:** it is optional. The unit runs without a card (confirmed, but not over a long session). With a card inserted, the unit writes an operation log (separate from the track log), because I thought it could be useful for your own customization. The log is fairly large, about 5 MB per hour while solving. What happens when the card gets full is not defined. When it fills up, delete the log files on a PC.
 
 ## Track log (where you pointed)
 
