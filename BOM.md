@@ -4,7 +4,7 @@ English | [日本語](BOM.ja.md)
 
 This is what the author used, bought on AliExpress in November–December 2026 (shipped to Japan). Nothing needs soldering.
 Listings come and go and have no reliable part numbers, so this list gives the specifications that matter, not shop links.
-Prices are rough, include discounts at the time, and will differ for you. The total below excludes the microSD card and the power source.
+Prices are rough, include discounts at the time, and will differ for you. Prices and availability describe the author's purchase in December 2026; listings change, so check before you buy. The total below excludes the microSD card and the power source.
 
 | Part | Specification | Qty | Rough price (JPY) |
 |---|---|---|---|
@@ -18,6 +18,10 @@ Prices are rough, include discounts at the time, and will differ for you. The to
 | **Total (without microSD and power)** | | | **about 8,000** |
 
 ## Notes
+
+- **How to find them:** search for `ESP32-P4-WIFI6`, `OV9281 global shutter Raspberry Pi`, `M12 16mm F1.2 no IR filter`, `M12 lens holder 18mm`, and `FPC 15pin 22pin 1.0mm 0.5mm`. Shop links go stale, so none are given.
+- **Check before you buy:** (1) the board is an **ESP32-P4** (not the classic ESP32); (2) the camera module has a **15-pin** connector; (3) the board's camera connector is **22-pin**, so you need the 15 → 22 pin cable, in the right length and direction.
+- **Other shops:** the board and the OV9281 module also appear in some non-AliExpress shops (for example Waveshare's own site) at a higher price. The author has not checked that they are the same shape, so this is only a lead. The lens, holder and cable were not found elsewhere.
 
 - **Lens swap:** take off the camera module's original lens and holder, and fit the M12 holder and the 16 mm F1.2 lens. The field of view is about 14° horizontally. A different lens needs a rebuilt star database ([CUSTOM_LENS.md](CUSTOM_LENS.md)).
 - **Connection:** camera module (15 pin, 1.0 mm) → FPC cable → the board's camera connector (22 pin, 0.5 mm). Check the connector size on both your camera module and your board before you buy.
