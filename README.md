@@ -84,7 +84,18 @@ Settings you may want at night (exposure, gain, solve stages) are under "Advance
 
 - **Camera orientation:** there is no software setting yet. After mounting the camera, check in daytime: set a target, then push the telescope the way the page says. The distance should shrink. If it grows, the directions are reversed, so rotate the camera module until they agree. This check has not been done on a real telescope yet.
 - **Power:** the board runs from 5 V USB and draws about 0.75 W (peak 186 mA in my measurement). Some power banks switch off when the current is very low; if yours does, use one with a "low-current mode" or add a small load.
-- **microSD card:** it is used only to write debug logs. I have not verified whether the unit runs normally without a card.
+- **microSD card:** it is used only to write debug logs. The unit runs without a card (confirmed, but not over a long session).
+
+## Track log (where you pointed)
+
+**[Testing]** While solving, the unit writes down where the telescope points every 10 seconds, together with boot, clock and target changes. It is meant for looking back at a night ("what did I see, and where did I stay?"), not for the live display.
+
+- **Where it is kept:** in a dedicated flash area on the unit (256 KB, about 32,700 records, roughly 90 hours; the oldest are overwritten first). It survives power-off. Records are written to flash every 30 seconds, so a sudden power cut can lose up to the last 30 seconds.
+- **In the browser:** while the page is open, the browser copies the log automatically (the page shows "efinder N records, synced …"). Your phone or tablet keeps its own copy, so a log you did not save is still there next time.
+- **Save it:** under "Advanced settings" → "Track log" you can press **Save star map (HTML)** (heat map of where you pointed, replay, objects you stayed on; open the file in Chrome or Safari, not in a text viewer or file preview) or **Save CSV**.
+- **Erase it:** **Erase the track log**, also under "Advanced settings". It erases the unit and the copy in this browser, and it warns you if there are position records you have not saved yet. It cannot be done while solving; switch to "View only" first. Other phones' copies are not touched.
+
+Only tested indoors and with synthetic data so far; no real observing night yet.
 
 ## Measurements (with conditions)
 

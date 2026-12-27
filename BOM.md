@@ -13,7 +13,7 @@ Prices are rough, include discounts at the time, and will differ for you. The to
 | Lens | **16 mm, F1.2, 1/2.5", M12 (P0.5), no IR filter** | 1 | 1,700 |
 | Lens holder | **M12 lens holder, 18 mm hole spacing** (sold in sets of 5) | 1 set | 200 |
 | Ribbon cable | **FPC, 8 cm, Raspberry Pi camera type, adapter cable: 15 pin (1.0 mm pitch, camera module side) → 22 pin (0.5 mm pitch, board side)** | 2 | 650 |
-| microSD card | Any card (used only for the debug log). Not fixed yet | 1 | — |
+| microSD card (optional) | Any card (used only for the debug log; the unit runs without it). Not fixed yet | 1 | — |
 | Power | 5 V from a USB-C power source (mobile battery). About 0.75 W when solving (typically 140–160 mA at 5.19 V). Not fixed yet | 1 | — |
 | **Total (without microSD and power)** | | | **about 8,000** |
 
