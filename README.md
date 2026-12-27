@@ -9,6 +9,8 @@ to reach a target. It also sends the position to SkySafari and similar apps over
 > **Status: experimental, published as-is, no support, non-commercial use only.**
 > It has not been tested under a truly dark sky. Every number below is given with the conditions it was measured under.
 
+**What to expect:** it solves only when enough stars are visible. In my tests it solved reliably with 9 or more stars in view, was unstable at 7–8, and almost never solved with 6 or fewer. Under a light-polluted sky it ran at about 10 fps on a quiet night, but solved only 6% of frames under a full moon (details in "Measurements"). It does not replace a dark sky.
+
 This is an independent personal project, unrelated to PiFinder or Hopper.
 The repository name `esp32p4-efinder` is descriptive on purpose; it is not a brand.
 
@@ -67,6 +69,22 @@ Telescope control needs SkySafari Plus or Pro. The position display is **[Verifi
 4. Connection: Wi-Fi, IP address **192.168.4.1**, port **4030**. Check the connection, save the preset, and tap the telescope icon to connect.
 
 The browser page (http://192.168.4.1/) keeps working at the same time, so you can use both.
+
+## How to use (the flow)
+
+1. Power the board from a 5 V USB source and wait about 4 seconds. Join the Wi-Fi network **efinder** and open http://192.168.4.1/.
+2. **Focus** (mode "View only"): point at a distant landmark or a star and turn the focus until the "Focus metric" is highest.
+3. **Daytime alignment**: aim the telescope at a landmark 500 m or more away, then tap the same landmark in the camera image ("Tap to aim"). This records where the telescope really points.
+4. At night, tap **Start solving**. The state changes to "Solved" when enough stars are matched.
+5. Choose a **target** by name or number (M / NGC / IC / Caldwell), or send a GoTo from SkySafari. The page shows which way to push (up / down / left / right and the angle) and the distance in degrees. Push until the distance reaches zero.
+
+Settings you may want at night (exposure, gain, solve stages) are under "Advanced settings" in the same page. Not everything here has been checked under a night sky; see "Not verified / known issues".
+
+## Hardware notes
+
+- **Camera orientation:** there is no software setting yet. After mounting the camera, check in daytime: set a target, then push the telescope the way the page says. The distance should shrink. If it grows, the directions are reversed, so rotate the camera module until they agree. This check has not been done on a real telescope yet.
+- **Power:** the board runs from 5 V USB and draws about 0.75 W (peak 186 mA in my measurement). Some power banks switch off when the current is very low; if yours does, use one with a "low-current mode" or add a small load.
+- **microSD card:** it is used only to write debug logs. I have not verified whether the unit runs normally without a card.
 
 ## Measurements (with conditions)
 
