@@ -16,6 +16,8 @@ The repository name `esp32p4-efinder` is descriptive on purpose; it is not a bra
 
 ## Verified configuration (this one only)
 
+**This needs an ESP32-P4. It does not run on the classic ESP32** (no MIPI camera input, and far too little memory for the 9.7 MB star database).
+
 | Part | Details |
 |---|---|
 | Board | Waveshare ESP32-P4-WIFI6 (P4 rev v3.2, 400 MHz, 32 MB PSRAM, 32 MB flash) |
