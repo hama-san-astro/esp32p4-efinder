@@ -129,6 +129,24 @@ optics may behave differently.
 - Daytime alignment assumes a landmark 500 m or more away (closer ones show parallax).
 - Whether the Sync correction is applied twice needs checking under a real sky.
 
+## Troubleshooting
+
+There is no support, but these are the common cases.
+
+| Symptom | Things to check |
+|---|---|
+| The Wi-Fi network "efinder" does not appear | Wait about 5 seconds after power-on. Rarely the access point does not come up at boot (cause not investigated): power-cycle the board. |
+| The page does not open / "Connection error" | The phone must be joined to "efinder" (default password `efinder123`). The phone may switch back to another network because "efinder" has no internet; turn off any "switch to mobile data" option. Open http://192.168.4.1/ |
+| No stars in the image | Focus (watch the "Focus metric" in View only mode; in one test no stars appeared until the focus was corrected). Remove the lens cap. At night, raise the exposure or gain. A daytime or indoor image will show no stars. |
+| Stars are visible but it never says "Solved" | It needs about 8 or more stars (my tests: 9+ solved reliably, 7–8 unstable, 6 or fewer almost never). Point at a richer part of the sky, or use a longer exposure. Bright moonlight and low southern skies in a light-polluted site make it harder. |
+| It says "No database" | The star database was not written. Flash the full image again (see Quick start) and do not skip the database. |
+| The position disappears for a moment | By design: if no new solution arrives within 0.4 s, the old position is dropped instead of being shown as current. |
+| The push direction is reversed | The camera orientation is not set in software yet. Rotate the camera module until the displayed distance shrinks when you push the way the page says. |
+| SkySafari does not connect | The phone must be on the "efinder" Wi-Fi. IP address 192.168.4.1, port 4030. See "Connect SkySafari". |
+| "Cannot erase while solving" | Switch to "View only" first, then erase the track log. |
+| A red `major version mismatch` line in the boot log | Harmless: the C6 firmware is old. Wi-Fi, camera and solving still work. |
+| Flashing fails on Windows | Use Flash Download Tool 3.9.11 or newer. Close any serial monitor (the COM port cannot be shared). Do not press ERASE. See Quick start. |
+
 ## Quick start: flash the prebuilt image (no build needed)
 
 `efinder_full.bin` on the Releases page holds everything in one file: bootloader, partition table, firmware and the star database (`fov14.bin`, for the 14° lens only). It is for the board and lens in "Verified configuration" above.
