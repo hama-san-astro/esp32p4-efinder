@@ -20,7 +20,8 @@ Prices are rough, include discounts at the time, and will differ for you. Prices
 ## Notes
 
 - **How to find them:** search for `ESP32-P4-WIFI6`, `OV9281 global shutter Raspberry Pi`, `M12 16mm F1.2 no IR filter`, `M12 lens holder 18mm`, and `FPC 15pin 22pin 1.0mm 0.5mm`. Shop links go stale, so none are given.
-- **Check before you buy:** (1) the board is an **ESP32-P4** (not the classic ESP32); (2) the camera module has a **15-pin** connector; (3) the board's camera connector is **22-pin**, so you need the 15 → 22 pin cable, in the right length and direction.
+- **Check before you buy:** (1) the board is an **ESP32-P4** (not the classic ESP32), and the **WIFI6** type: ESP32-P4 boards also come without Wi-Fi, or as larger boards with a wired LAN port, so do not mix them up; (2) the camera module has a **15-pin** connector; (3) the board's camera connector is **22-pin**, so you need the 15 → 22 pin cable, in the right length and direction.
+- **Lens and holder:** the lens mount standard is **M12**. For the holder, the author recommends a height of **12 mm**. The author's lens was sold under the **TREEYE** brand; a search for the brand plus the specification above should find it.
 - **Other shops:** the board and the OV9281 module also appear in some non-AliExpress shops (for example Waveshare's own site) at a higher price. The author has not checked that they are the same shape, so this is only a lead. The lens, holder and cable were not found elsewhere.
 
 - **Lens swap:** take off the camera module's original lens and holder, and fit the M12 holder and the 16 mm F1.2 lens. The field of view is about 14° horizontally. A different lens needs a rebuilt star database ([CUSTOM_LENS.md](CUSTOM_LENS.md)).
