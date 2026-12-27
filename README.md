@@ -152,6 +152,10 @@ published non-commercially and as-is with the author's permission. It includes a
 Detect, so **commercial use is not possible unless Cedar Detect is replaced by something else**
 (Cedar Detect and Cedar Server are under FSL-1.1-MIT, which forbids competing commercial use).
 
+This is an unofficial, independent project. The author is not affiliated with Cedar or Hopper.
+If you want a ready-made, supported finder rather than a DIY project, Hopper (which also uses Cedar)
+is the way to go.
+
 See [NOTICE.md](NOTICE.md) and `licenses/` for the list of sources and the full license texts.
 
 ## Acknowledgments

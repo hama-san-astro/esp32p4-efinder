@@ -149,6 +149,9 @@ Copyright (c) 2026 hama-san.
 **商用利用は、Cedar Detect を別のものに置き換えない限り、できません**
 (Cedar Detect と Cedar Server は、FSL-1.1-MIT です。競合する商用利用が禁じられています)。
 
+これは、非公式の独立したプロジェクトです。作者は、Cedar とも Hopper とも、関係がありません。
+完成品で、サポートも欲しい方は、DIY ではなく、Hopper(Cedar を使っています)をお選びください。
+
 出典の一覧と、各ライセンスの全文は、[NOTICE.md](NOTICE.md) と `licenses/` にあります。
 
 ## 謝辞
