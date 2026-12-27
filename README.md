@@ -57,6 +57,17 @@ The author's current prototype, an **open skeleton**: the board and the camera m
 
 The browser UI on a tablet (Android Chrome). Taken indoors in "View only" mode, so it shows no stars and no push direction. Screens taken under a night sky will be added later. The UI switches between English and Japanese with the JA / EN button.
 
+## Connect SkySafari (LX200)
+
+Telescope control needs SkySafari Plus or Pro. The position display is **[Verified]**; sending a GoTo target is **[Testing]** (not yet checked under a night sky), and the Sync button has not been verified either.
+
+1. Join the Wi-Fi network **efinder** on your phone or tablet (default password `efinder123`; the phone has no internet while connected).
+2. In SkySafari: Settings → Telescope → Presets → add a new preset (+).
+3. Telescope type **Other**, mount type **Alt-Az. GoTo**, scope type **Meade LX200 Classic**. (GoTo is chosen so that SkySafari can send an object to the finder; this is the same setup other LX200-style finders use.)
+4. Connection: Wi-Fi, IP address **192.168.4.1**, port **4030**. Check the connection, save the preset, and tap the telescope icon to connect.
+
+The browser page (http://192.168.4.1/) keeps working at the same time, so you can use both.
+
 ## Measurements (with conditions)
 
 | Category | Sub-item | Detail | Stars / direction | Settings (exposure, gain, σ) | Result | Status |
