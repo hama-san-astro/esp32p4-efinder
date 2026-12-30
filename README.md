@@ -9,6 +9,8 @@ to reach a target. It also sends the position to SkySafari and similar apps over
 > **Status: experimental, published as-is, no support, non-commercial use only.**
 > It has not been tested under a truly dark sky. Every number below is given with the conditions it was measured under.
 
+**Assembly video (no soldering):** https://www.youtube.com/shorts/B0-vzrqFFVY
+
 **What to expect:** it solves only when enough stars are visible. In my tests it solved reliably with 9 or more stars in view, was unstable at 7–8, and almost never solved with 6 or fewer. Under a light-polluted sky it ran at about 10 fps on a quiet night, but solved only 6% of frames under a full moon (details in "Measurements"). It does not replace a dark sky.
 
 This is an independent personal project, unrelated to PiFinder or Hopper.
